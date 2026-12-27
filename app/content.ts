@@ -128,7 +128,7 @@ export const experiences: readonly Experience[] = [
 	{
 		company: 'Globalfaces Direct',
 		logo: '/globalfaces_direct_logo.png',
-		role: 'Application Developer',
+		role: 'Application Developer Intern',
 		location: 'Toronto, ON',
 		start: { month: 'May', year: 2022 },
 		end: { month: 'Aug', year: 2022 },
