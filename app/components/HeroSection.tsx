@@ -1,119 +1,137 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { useEffect, useState, useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { profile } from '../content';
+import { FINE_POINTER, useMediaQuery } from './hooks';
+import InteractiveName from './InteractiveName';
+import { INTRO_SECONDS } from './Intro';
+import ShaderBackground, { MAX_RIPPLES, type Ripple } from './ShaderBackground';
 
-// Remove all react-three-fiber/drei imports and dynamic imports
+const nameWords = [{ text: profile.firstName }, { text: profile.lastName, className: 'italic text-accent' }] as const;
 
-const NAME = 'Raynold Yu';
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+const timeFormat = new Intl.DateTimeFormat('en-US', {
+	timeZone: profile.timeZone,
+	hour: 'numeric',
+	minute: '2-digit',
+	second: '2-digit',
+	timeZoneName: 'short',
+});
+
+function LocalTime() {
+	const [now, setNow] = useState<string | null>(null);
+	useEffect(() => {
+		const tick = () => setNow(timeFormat.format(new Date()));
+		tick();
+		const id = setInterval(tick, 1000);
+		return () => clearInterval(id);
+	}, []);
+	return (
+		<time className="tabular-nums" suppressHydrationWarning>
+			{now ?? <span className="invisible">00:00:00 PM EST</span>}
+		</time>
+	);
+}
+
+function FadeUp({ children, delay, className }: { children: React.ReactNode; delay: number; className?: string }) {
+	return (
+		<motion.div
+			className={className}
+			initial={{ opacity: 0, y: 12 }}
+			animate={{ opacity: 1, y: 0 }}
+			transition={{ duration: 0.9, delay, ease: EASE_OUT }}
+		>
+			{children}
+		</motion.div>
+	);
+}
+
+function Hint({ fine, done }: { fine: boolean; done: boolean }) {
+	return (
+		<span
+			aria-hidden
+			className={`pointer-events-none absolute left-1/2 top-5 hidden -translate-x-1/2 items-center gap-2 text-zinc-400 transition-opacity duration-700 sm:flex motion-reduce:!hidden ${done ? 'opacity-0' : 'opacity-100'}`}
+		>
+			<span className="h-1 w-1 animate-pulse rounded-full bg-accent" />
+			{fine ? 'move · click' : 'tap'}
+		</span>
+	);
+}
 
 export default function HeroSection() {
-	// Scroll-based fade-out effect
-	const [opacity, setOpacity] = useState(1);
-	const [parallax, setParallax] = useState(0);
-	const [typed, setTyped] = useState(NAME);
-	const [typing, setTyping] = useState(true);
-	const videoRef = useRef(null);
-	const typingTimeout = useRef<NodeJS.Timeout | null>(null);
+	const [introDelay] = useState(() => (typeof document !== 'undefined' && document.documentElement.dataset.intro === 'play' ? INTRO_SECONDS : 0));
+	const areaRef = useRef<HTMLElement>(null);
+	const ripples = useRef<Ripple[]>([]);
+	const [touched, setTouched] = useState(false);
+	const reduced = useReducedMotion() ?? false;
+	const fine = useMediaQuery(FINE_POINTER, true);
 
-	// Typing animation logic
-	useEffect(() => {
-		let current = 0;
-		let reverse = false;
-		const type = () => {
-			if (!reverse && current <= NAME.length) {
-				setTyped(NAME.slice(0, current));
-				current++;
-				if (current <= NAME.length) {
-					typingTimeout.current = setTimeout(type, 80);
-				}
-			} else if (reverse && current >= 0) {
-				setTyped(NAME.slice(0, current));
-				current--;
-				if (current >= 0) {
-					typingTimeout.current = setTimeout(type, 40);
-				}
-			}
-		};
-		if (typing) {
-			current = 0;
-			reverse = false;
-			type();
-		} else {
-			current = NAME.length;
-			reverse = true;
-			type();
-		}
-		return () => {
-			if (typingTimeout.current) clearTimeout(typingTimeout.current);
-		};
-	}, [typing]);
-
-	// Scroll effect: fade out and trigger reverse typing
-	useEffect(() => {
-		const handleScroll = () => {
-			const scrollY = window.scrollY;
-			const fadeStart = 0;
-			const fadeEnd = 300;
-			let newOpacity = 1 - (scrollY - fadeStart) / (fadeEnd - fadeStart);
-			newOpacity = Math.max(0, Math.min(1, newOpacity));
-			setOpacity(newOpacity);
-			setParallax(scrollY * 0.3);
-			if (newOpacity < 0.7) {
-				setTyping(false);
-			} else {
-				setTyping(true);
-			}
-		};
-		window.addEventListener('scroll', handleScroll, { passive: true });
-		handleScroll();
-		return () => window.removeEventListener('scroll', handleScroll);
-	}, []);
+	const onPointerDown = (e: PointerEvent<HTMLElement>) => {
+		if (reduced || !e.isPrimary) return;
+		const rect = e.currentTarget.getBoundingClientRect();
+		ripples.current = [...ripples.current, { u: (e.clientX - rect.left) / rect.width, v: (e.clientY - rect.top) / rect.height, at: performance.now() }].slice(-MAX_RIPPLES);
+		setTouched(true);
+	};
 
 	return (
-		<motion.section
-			initial={{ opacity: 1 }}
-			animate={{ opacity: 1 }}
-			transition={{ duration: 1 }}
-			style={{ opacity, transition: 'opacity 0.3s' }}
-			className="h-screen flex items-center justify-center relative overflow-hidden"
+		<section
+			id="top"
+			ref={areaRef}
+			onPointerDown={onPointerDown}
+			className="relative isolate flex h-[100svh] min-h-[620px] max-h-[1100px] select-none flex-col overflow-hidden"
 		>
-			{/* Parallax Video Background */}
-			<video
-				ref={videoRef}
-				autoPlay
-				loop
-				muted
-				playsInline
-				preload="auto"
-				className="absolute inset-0 w-full h-full object-cover z-0 [image-rendering:crisp-edges] [object-fit:cover]"
-				src="/anyma.mp4"
-				style={{ transform: `translateY(${parallax}px)`, transition: 'transform 0.2s linear' }}
-			/>
-			{/* Dark overlay for readability */}
-			<div className="absolute inset-0 bg-black/60 z-10" />
-			{/* Profile + Terminal UI */}
-			<div className="relative z-20 w-full max-w-2xl mx-auto mt-8">
-				<div className="bg-neutral-900/60 backdrop-blur-md rounded-lg shadow-2xl border border-neutral-800 px-8 py-6 text-left flex flex-col gap-2 overflow-hidden" style={{ boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)' }}>
-					{/* Terminal controls and content */}
-					<div className="relative">
-						<div className="flex items-center gap-2 mb-4">
-							<span className="w-3 h-3 rounded-full bg-red-500 inline-block transition-shadow hover:shadow-[0_0_8px_2px_rgba(239,68,68,0.7)]" />
-							<span className="w-3 h-3 rounded-full bg-yellow-400 inline-block transition-shadow hover:shadow-[0_0_8px_2px_rgba(251,191,36,0.7)]" />
-							<span className="w-3 h-3 rounded-full bg-green-500 inline-block transition-shadow hover:shadow-[0_0_8px_2px_rgba(34,197,94,0.7)]" />
-						</div>
-						<div className="text-green-400 font-mono text-sm mb-2">$ About Me</div>
-						<div className="text-white font-mono text-3xl md:text-4xl font-bold mb-2 min-h-[2.5rem]">
-							{typed}
-							<span className="inline-block animate-pulse w-2 h-6 align-middle bg-white ml-1" style={{ opacity: typing ? 1 : 0 }} />
-						</div>
-						<div className="text-neutral-300 font-mono text-base">Software Engineer</div>
-						<div className="text-neutral-300 font-mono text-base">Management Engineering 2026</div>
-						<div className="text-neutral-300 font-mono text-base">University of Waterloo</div>
-						<div className="text-neutral-300 font-mono text-base">Based in Toronto, ON</div>
+			<div aria-hidden className="hero-fallback absolute inset-0 -z-10" />
+			<ShaderBackground className="absolute inset-0 -z-10" ripples={ripples} />
+			<div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-b from-transparent to-ink" />
+
+			<div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end px-5 pb-8 sm:px-8 md:pb-12">
+				<FadeUp delay={introDelay + 0.1}>
+					<a
+						href="#experience"
+						className="group inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-3 pr-3.5 text-[13px] text-zinc-300 backdrop-blur-md transition-colors hover:border-white/20 hover:text-white"
+					>
+						<span className="relative flex h-1.5 w-1.5">
+							<span className="pulse-ring absolute inset-0 rounded-full bg-accent" />
+							<span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
+						</span>
+						Currently SDE @ {profile.company}
+					</a>
+				</FadeUp>
+
+				<h1 className="mt-6 font-serif text-[clamp(4.5rem,22vw,17rem)] font-normal leading-[0.86] tracking-[-0.035em] text-zinc-50">
+					<span className="sr-only">{profile.name}</span>
+					<InteractiveName words={nameWords} delay={introDelay + 0.25} area={areaRef} interactive={!reduced} />
+				</h1>
+
+				<FadeUp delay={introDelay + 0.85} className="mt-8 grid gap-1 text-[17px] leading-snug sm:text-xl md:mt-10">
+					<p className="text-zinc-100">
+						{profile.role} at {profile.company}.
+					</p>
+					<p className="text-zinc-400">
+						{profile.program} &rsquo;{String(profile.classOf).slice(2)},{' '}
+						<span className="whitespace-nowrap">{profile.school}.</span>
+					</p>
+				</FadeUp>
+
+				<FadeUp
+					delay={introDelay + 1.05}
+					className="relative mt-10 flex items-end justify-between gap-6 border-t border-white/[0.08] pt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400 md:mt-14"
+				>
+					<div className="flex flex-col gap-1.5 sm:flex-row sm:gap-6">
+						<span>{profile.location}</span>
+						<span className="text-zinc-200">
+							<LocalTime />
+						</span>
 					</div>
-				</div>
+					<Hint fine={fine} done={touched} />
+					<a href="#experience" className="group flex items-end gap-3 leading-none transition-colors hover:text-zinc-200">
+						Scroll
+						<span aria-hidden className="scroll-cue relative block h-9 w-px overflow-hidden bg-white/15" />
+					</a>
+				</FadeUp>
 			</div>
-		</motion.section>
+		</section>
 	);
 }
