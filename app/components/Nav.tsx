@@ -23,7 +23,6 @@ function PaletteChip() {
 		<button
 			type="button"
 			onClick={openPalette}
-			aria-label="Open command palette"
 			aria-keyshortcuts="Meta+K Control+K"
 			className="ml-1 flex h-8 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 font-mono text-[11px] text-zinc-300 transition-colors hover:border-white/25 hover:text-zinc-50"
 		>
@@ -31,7 +30,8 @@ function PaletteChip() {
 				<circle cx="7" cy="7" r="4.5" />
 				<path d="m10.5 10.5 3 3" strokeLinecap="round" />
 			</svg>
-			<span className={fine ? '' : 'sr-only'}>{shortcut}</span>
+			<span className="sr-only">Open command palette</span>
+			{fine && <span>{shortcut}</span>}
 		</button>
 	);
 }
@@ -94,11 +94,12 @@ export default function Nav() {
 			}`}
 		>
 			<nav aria-label="Primary" className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-				<a href="#top" className="group flex items-center gap-3 rounded-full" aria-label={`${profile.name}, back to top`}>
-					<span className="flex h-8 w-8 items-center justify-center whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] pr-px font-serif text-[16px] italic leading-none text-zinc-100 transition-colors group-hover:border-accent/60">
+				<a href="#top" className="group flex items-center gap-3 rounded-full">
+					<span aria-hidden className="flex h-8 w-8 items-center justify-center whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] pr-px font-serif text-[16px] italic leading-none text-zinc-100 transition-colors group-hover:border-accent/60">
 						R<span className="text-accent">y</span>
 					</span>
-					<span className="hidden text-sm font-medium tracking-tight text-zinc-200 sm:inline">{profile.name}</span>
+					<span className="sr-only text-sm font-medium tracking-tight text-zinc-200 sm:not-sr-only">{profile.name}</span>
+					<span className="sr-only">, back to top</span>
 				</a>
 
 				<div className="flex items-center gap-1 sm:gap-2">
