@@ -1,177 +1,109 @@
-import { motion, useMotionValue, useTransform } from 'framer-motion';
+'use client';
+
+import { motion, useScroll, useSpring } from 'framer-motion';
 import Image from 'next/image';
-import { ReactNode, MouseEvent } from 'react';
+import { useRef } from 'react';
+import { experiences, formatRange, type Experience } from '../content';
+import { ArrowUpRight } from './icons';
+import SectionHeading from './SectionHeading';
 
-const experiences = [
-  {
-    company: 'Globalfaces Direct',
-    logo: '/globalfaces_direct_logo.png',
-    title: 'Application Developer',
-    location: 'Toronto, ON',
-    date: 'May 2022 – Aug 2022',
-    description: [
-      'Maintained a mobile fundraising app used by donor acquisition teams',
-      'Streamlined app performance and integrated automated deployment pipelines'
-    ],
-    link: 'https://globalfacesdirect.com/',
-  },
-  {
-    company: 'Ford Motor',
-    logo: '/ford_motor_company_logo.png',
-    title: 'Software Automation Developer Intern',
-    location: 'Oakville, ON',
-    date: 'Jan 2023 – Apr 2023',
-    description: [
-      'Built and improved software for connected vehicles.',
-      'Automated deployments to speed up releases.'
-    ],
-    link: 'https://www.ford.com/support/category/fordpass/fordpass-connect-wifi-hotspot/',
-  },
-  {
-    company: 'Safuture Inc',
-    logo: '/safuture_inc_logo.png',
-    title: 'Software Developer Intern',
-    location: 'Oakville, ON',
-    date: 'Sept 2023 – Dec 2023',
-    description: [
-      'Created tools to process and update large amounts of data quickly.',
-      'Made it easier for users to access and use information for GIS applications.'
-    ],
-    link: 'https://safuture.net/',
-  },
-  {
-    company: 'Bosda Inc',
-    logo: '/bosda_internationnal_inc_logo.png',
-    title: 'Software Engineer Intern',
-    location: 'Aurora, ON',
-    date: 'May 2024 – Aug 2024',
-    description: [
-      'Helped build and support CRM and order management systems used by supply chain teams.',
-      'Improved system speed and made troubleshooting easier.'
-    ],
-    link: 'https://bosda.com/',
-  },
-  {
-    company: 'AutoTrader.ca',
-    logo: '/autotraderca_logo.png',
-    title: 'Software Engineer Intern',
-    location: 'Toronto, ON',
-    date: 'Jan 2025 – Apr 2025',
-    description: [
-      'Made car search faster and more reliable for millions of users.',
-      'Worked on the DealerTracker team to improve e-contracts and loan applications.'
-    ],
-    link: 'https://go.trader.ca/trader-corporation-acquires-dealertrack-canada/',
-  },
-  {
-    company: 'Magnet Forensics',
-    logo: '/magnet_logo.png',
-    title: 'Incoming Software Engineer Intern',
-    location: 'Atlanta, GA',
-    date: 'Sept 2025 – Dec 2025',
-    description: [
-      'Helping build tools for digital investigations.'
-    ],
-    link: 'https://www.magnetforensics.com/resources/acquiring-and-analyzing-cloud-data-in-magnet-axiom/',
-  }
-];
+function CompanyMark({ experience }: { experience: Experience }) {
+	if (experience.logo === null) {
+		return (
+			<span className="grid h-full w-full place-items-center bg-accent/[0.12] font-serif text-[22px] italic leading-none text-accent">
+				{experience.company.charAt(0)}
+			</span>
+		);
+	}
+	return (
+		<Image
+			src={experience.logo}
+			alt=""
+			width={40}
+			height={40}
+			className="h-full w-full object-cover"
+		/>
+	);
+}
 
-function InteractiveCard({ children, ...props }: { children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
-  // 3D tilt effect using framer-motion
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotateX = useTransform(y, [-50, 50], [12, -12]);
-  const rotateY = useTransform(x, [-50, 50], [-12, 12]);
-
-  function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const cardX = e.clientX - rect.left;
-    const cardY = e.clientY - rect.top;
-    x.set(cardX - rect.width / 2);
-    y.set(cardY - rect.height / 2);
-  }
-  function handleMouseLeave() {
-    x.set(0);
-    y.set(0);
-  }
-
-  // Type-safe filter for drag-related props
-  const safeProps = Object.fromEntries(
-    Object.entries(props).filter(
-      ([key]) => key !== 'onDrag' && key !== 'onDragStart' && key !== 'onDragEnd'
-    )
-  );
-
-  return (
-    <motion.div
-      style={{ rotateX, rotateY, x: 0, y: 0 }}
-      whileHover={{ scale: 1.045, boxShadow: '0 0 32px 8px rgba(124,58,237,0.18)', borderColor: '#a78bfa' }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="bg-card backdrop-blur-md rounded-2xl p-6 shadow-2xl border border-card transition-all duration-300 hover:shadow-[0_12px_48px_0_rgba(124,58,237,0.25)] hover:bg-gradient-to-br hover:from-purple-600/20 hover:to-blue-600/20 focus:outline-none focus:ring-2 focus:ring-purple-400/60 flex flex-col gap-2 max-w-lg"
-      tabIndex={0}
-      {...safeProps}
-    >
-      {children}
-    </motion.div>
-  );
+function Row({ experience }: { experience: Experience }) {
+	const range = formatRange(experience.start, experience.end);
+	const current = experience.end === 'Present';
+	return (
+		<motion.li
+			initial={{ opacity: 0, y: 24 }}
+			whileInView={{ opacity: 1, y: 0 }}
+			viewport={{ once: true, margin: '0px 0px -12% 0px' }}
+			transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+			className="group relative grid grid-cols-[40px_1fr] gap-x-5 py-7 md:grid-cols-[11rem_40px_1fr] md:gap-x-8 md:py-9"
+		>
+			<span
+				aria-hidden
+				className="pointer-events-none absolute -inset-x-3 inset-y-1 rounded-2xl bg-white/[0.025] opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:-inset-x-5"
+			/>
+			<div className="relative hidden pt-1 font-mono text-[11px] uppercase leading-5 tracking-[0.12em] text-zinc-400 md:block">
+				<p className={current ? 'text-zinc-100' : undefined}>{range}</p>
+				<p>{experience.location}</p>
+			</div>
+			<div
+				className={`relative z-10 h-10 w-10 overflow-hidden rounded-xl ring-1 ring-inset transition-shadow duration-300 ${
+					current ? 'ring-accent/40' : 'ring-white/10 group-hover:ring-white/25'
+				} bg-ink`}
+			>
+				<CompanyMark experience={experience} />
+			</div>
+			<div className="relative min-w-0">
+				<p className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-400 md:hidden">
+					<span className={current ? 'text-zinc-100' : undefined}>{range}</span>
+					<span aria-hidden> · </span>
+					{experience.location}
+				</p>
+				<h3 className="text-[17px] font-medium leading-snug tracking-tight text-zinc-50 md:text-lg">{experience.role}</h3>
+				<a
+					href={experience.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="mt-0.5 inline-flex items-center gap-1 rounded text-[15px] text-zinc-400 transition-colors hover:text-accent"
+				>
+					{experience.company}
+					<ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px" />
+				</a>
+				<ul className="mt-4 space-y-2 text-[15px] leading-relaxed text-zinc-400">
+					{experience.summary.map((line) => (
+						<li key={line} className="relative pl-5 before:absolute before:left-0 before:top-[0.8em] before:h-px before:w-2.5 before:bg-zinc-600">
+							{line}
+						</li>
+					))}
+				</ul>
+			</div>
+		</motion.li>
+	);
 }
 
 export default function ExperienceSection() {
-  return (
-    <section className="py-12 md:py-20 px-4 max-w-5xl mx-auto">
-      <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-        className="text-3xl md:text-4xl font-extrabold mb-8 md:mb-12 text-center tracking-tight relative"
-      >
-        <span className="relative z-10">Experience</span>
-        <span className="absolute left-1/2 -translate-x-1/2 bottom-0 w-24 h-1 bg-gradient-to-r from-purple-500 via-blue-500 to-purple-500 rounded-full blur-sm opacity-70 animate-pulse" />
-      </motion.h2>
-      <div className="relative">
-        {/* Timeline vertical line */}
-        <div className="hidden md:block absolute left-1/2 top-0 h-full w-1 bg-gradient-to-b from-purple-400 via-blue-400 to-purple-400 rounded-full opacity-60 z-0" style={{ transform: 'translateX(-50%)' }} />
-        <div className="flex flex-col gap-16">
-          {experiences.slice().reverse().map((exp, idx) => {
-            const isLeft = idx % 2 === 0;
-            return (
-              <a
-                href={exp.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                key={exp.company + exp.date}
-                className="block group"
-                tabIndex={0}
-                aria-label={`Open details for ${exp.company}`}
-              >
-                <InteractiveCard
-                  className={`w-full md:w-[48%] ${isLeft ? 'md:mr-auto' : 'md:ml-auto'} cursor-pointer`}
-                >
-                  <div className="flex items-center gap-4 mb-2">
-                    <div className="flex-shrink-0 w-14 h-14 relative rounded-full overflow-hidden border border-card bg-card/50">
-                      <Image src={exp.logo} alt={exp.company + ' logo'} fill className="object-contain" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-extrabold mb-1">{exp.title}</h3>
-                      <div className="mb-1 font-bold">{exp.company} &mdash; {exp.location}</div>
-                      <div className="mb-2 text-sm font-medium">{exp.date}</div>
-                    </div>
-                  </div>
-                  <ul className="list-disc list-inside space-y-1 text-base pl-4">
-                    {exp.description.map((desc, i) => (
-                      <li key={i} className="leading-relaxed">{desc}</li>
-                    ))}
-                  </ul>
-                </InteractiveCard>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-} 
+	const listRef = useRef<HTMLOListElement>(null);
+	const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 65%', 'end 65%'] });
+	const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
+
+	return (
+		<section id="experience" aria-labelledby="experience-heading" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 md:py-28">
+			<SectionHeading id="experience-heading" index="01" label="Experience">
+				Where I&rsquo;ve <em className="italic text-zinc-400">worked</em>
+			</SectionHeading>
+			<ol ref={listRef} className="relative mt-14 md:mt-20">
+				<span
+					aria-hidden
+					className="absolute bottom-10 left-5 top-10 w-px bg-white/[0.08] md:left-[calc(11rem+2rem+20px)]"
+				/>
+				<motion.span
+					aria-hidden
+					style={{ scaleY: progress }}
+					className="absolute bottom-10 left-5 top-10 w-px origin-top bg-gradient-to-b from-accent via-accent/70 to-accent/20 md:left-[calc(11rem+2rem+20px)]"
+				/>
+				{experiences.map((experience) => (
+					<Row key={`${experience.company}-${experience.start.year}`} experience={experience} />
+				))}
+			</ol>
+		</section>
+	);
+}
