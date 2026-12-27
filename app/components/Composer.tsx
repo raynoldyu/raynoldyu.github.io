@@ -33,7 +33,7 @@ function SlotGroup({ slot, index, value }: { slot: ComposerSlot; index: number; 
 
 	return (
 		<div className="grid gap-3 md:grid-cols-[8.5rem_1fr] md:items-center">
-			<p id={`slot-${slot.id}`} className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+			<p id={`slot-${slot.id}`} className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400">
 				<span className="text-accent">0{index + 1}</span> {slot.label}
 			</p>
 			<div role="radiogroup" aria-labelledby={`slot-${slot.id}`} className="flex flex-wrap gap-2">
@@ -205,7 +205,7 @@ export default function Composer({ children }: { children: ReactNode }) {
 					<SlotGroup key={slot.id} slot={slot} index={index} value={draft.picks[slot.id]} />
 				))}
 				<label className="grid gap-3 md:grid-cols-[8.5rem_1fr] md:items-center">
-					<span className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+					<span className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400">
 						<span className="text-accent">04</span> from
 					</span>
 					<input
@@ -238,7 +238,7 @@ export default function Composer({ children }: { children: ReactNode }) {
 					</a>
 				</Magnetic>
 				{children}
-				<p id="send-hint" className={`w-full font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500 transition-opacity ${complete ? 'opacity-0' : 'opacity-100'}`}>
+				<p id="send-hint" className={`w-full font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-400 transition-opacity ${complete ? 'opacity-0' : 'opacity-100'}`}>
 					Pick one from each row to send
 				</p>
 			</div>
