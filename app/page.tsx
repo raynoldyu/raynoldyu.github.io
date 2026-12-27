@@ -1,5 +1,4 @@
 import CommandLayer from './components/command/CommandLayer';
-import ContactSection from './components/ContactSection';
 import Cursor from './components/Cursor';
 import ExperienceSection from './components/ExperienceSection';
 import Footer from './components/Footer';
@@ -21,7 +20,6 @@ export default function Home() {
 				<HeroSection />
 				<ExperienceSection />
 				<ProjectsSection />
-				<ContactSection />
 			</main>
 			<Footer />
 			<Cursor />

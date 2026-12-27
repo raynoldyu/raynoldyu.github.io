@@ -158,10 +158,10 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 		});
 	}, []);
 
-	const close = useCallback((focusTarget?: () => HTMLElement | null) => {
+	const close = useCallback(() => {
 		setOverlay('closed');
 		requestAnimationFrame(() => {
-			const target = focusTarget?.() ?? returnFocus.current;
+			const target = returnFocus.current;
 			if (target && target !== document.body && target.isConnected) target.focus({ preventScroll: true });
 		});
 	}, []);
@@ -184,11 +184,6 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 				case 'copy':
 					copy(action);
 					return close();
-				case 'focus': {
-					const el = document.getElementById(action.target);
-					el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-					return close(() => el?.querySelector<HTMLElement>(action.within) ?? null);
-				}
 				case 'scroll': {
 					close();
 					const el = document.getElementById(action.target);

@@ -9,7 +9,6 @@ type ExternalUrl = `https://${string}`;
 export type Experience = {
 	company: string;
 	logo: `/${string}.${'png' | 'svg'}` | null;
-	stack?: readonly string[];
 	role: string;
 	location: string;
 	start: YearMonth;
@@ -49,7 +48,6 @@ export const profile = {
 export const sections = [
 	{ id: 'experience', label: 'Experience' },
 	{ id: 'projects', label: 'Projects' },
-	{ id: 'contact', label: 'Contact' },
 ] as const;
 
 export type SectionId = (typeof sections)[number]['id'];
@@ -63,7 +61,6 @@ export const experiences: readonly Experience[] = [
 		start: { month: 'Jun', year: 2026 },
 		end: 'Present',
 		summary: ['Building privacy-safe data sharing for Amazon Ads measurement partners.'],
-		stack: ['Java', 'TypeScript', 'AWS CDK', 'AWS Lambda', 'Step Functions', 'Spark SQL'],
 		url: 'https://advertising.amazon.com/',
 	},
 	{
@@ -159,19 +156,9 @@ export const projects: readonly Project[] = [
 	},
 ];
 
-export type ComposerSlot = { id: 'intent' | 'topic' | 'timing'; label: string; options: readonly [string, ...string[]] };
-
-export const composerSlots = [
-	{ id: 'intent', label: "I'd like to", options: ['talk about a role', 'collaborate on a project', 'grab a virtual coffee', 'just say hi'] },
-	{ id: 'topic', label: 'about', options: ['backend systems', 'data & privacy', 'frontend / UX', 'something else'] },
-	{ id: 'timing', label: 'when', options: ['this week', 'this month', 'whenever'] },
-] as const satisfies readonly ComposerSlot[];
-
 export function experienceId(experience: Experience): string {
 	return `exp-${experience.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 }
-
-export const techStack: readonly string[] = [...new Set([...experiences.flatMap((e) => e.stack ?? []), ...projects.flatMap((p) => p.tech)])];
 
 function monthCount({ month, year }: YearMonth): number {
 	return year * 12 + months.indexOf(month);

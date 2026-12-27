@@ -3,11 +3,10 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { experiences, formatRange, profile, projects } from '../../content';
-import { draftStore, isComplete, mailtoHref, sentenceText } from '../compose';
 
 type Tone = 'input' | 'out' | 'accent' | 'dim';
 type Line = { id: number; tone: Tone; text: string };
-type Output = { lines: readonly (readonly [Tone, string])[]; effect?: 'clear' | 'exit' | 'copy-email' | 'mailto' };
+type Output = { lines: readonly (readonly [Tone, string])[]; effect?: 'clear' | 'exit' | 'copy-email' };
 type Program = { about: string; run: (args: readonly string[]) => Output };
 
 const PROMPT = 'guest@raynold ~ %';
@@ -44,15 +43,6 @@ const programs: Record<string, Program> = {
 				['out', `linkedin  ${profile.links.linkedin}`],
 			],
 		}),
-	},
-	mail: {
-		about: 'show or send your note (mail send)',
-		run: (args) => {
-			const draft = draftStore.get();
-			if (!isComplete(draft)) return { lines: [['out', sentenceText(draft)], ['dim', "pick one chip per row in Contact, then run 'mail send'"]] };
-			if (args[0] === 'send') return { lines: [['accent', sentenceText(draft)], ['dim', 'opening your mail app...']], effect: 'mailto' };
-			return { lines: [['accent', sentenceText(draft)], ['dim', "run 'mail send' to open your mail app"]] };
-		},
 	},
 	clear: { about: 'clear the screen', run: () => ({ lines: [], effect: 'clear' }) },
 	sudo: {
@@ -105,7 +95,6 @@ export default function Terminal({ onClose, onCopyEmail }: { onClose: () => void
 		if (output.effect === 'exit') return onClose();
 		if (output.effect === 'clear') return setLines([]);
 		if (output.effect === 'copy-email') onCopyEmail();
-		if (output.effect === 'mailto') window.location.href = mailtoHref(draftStore.get());
 		setLines((l) => [...l, echo, ...toLines(output.lines)]);
 	};
 

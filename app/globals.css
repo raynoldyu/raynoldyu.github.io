@@ -189,25 +189,7 @@ html[data-intro='play'] .intro-mark {
 	transition: transform 1.1s var(--ease-out);
 }
 
-@keyframes marquee {
-	to {
-		transform: translateX(-50%);
-	}
-}
-
-.marquee-track {
-	animation: marquee 38s linear infinite;
-}
-
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-	animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
-	.marquee-track {
-		animation: none;
-	}
 	.shine {
 		display: none;
 	}
