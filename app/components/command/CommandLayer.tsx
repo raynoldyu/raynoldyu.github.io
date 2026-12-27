@@ -158,10 +158,10 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 		});
 	}, []);
 
-	const close = useCallback(() => {
+	const close = useCallback((focusTarget?: () => HTMLElement | null) => {
 		setOverlay('closed');
 		requestAnimationFrame(() => {
-			const target = returnFocus.current;
+			const target = focusTarget?.() ?? returnFocus.current;
 			if (target && target !== document.body && target.isConnected) target.focus({ preventScroll: true });
 		});
 	}, []);
@@ -184,6 +184,11 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 				case 'copy':
 					copy(action);
 					return close();
+				case 'focus': {
+					const el = document.getElementById(action.target);
+					el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+					return close(() => el?.querySelector<HTMLElement>(action.within) ?? null);
+				}
 				case 'scroll': {
 					close();
 					const el = document.getElementById(action.target);
@@ -226,8 +231,8 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 		<CommandContext.Provider value={api}>
 			{children}
 			<AnimatePresence>
-				{overlay === 'palette' && <Palette key="palette" onClose={close} onRun={run} />}
-				{overlay === 'terminal' && <Terminal key="terminal" onClose={close} onCopyEmail={() => copy(copyEmail)} />}
+				{overlay === 'palette' && <Palette key="palette" onClose={() => close()} onRun={run} />}
+				{overlay === 'terminal' && <Terminal key="terminal" onClose={() => close()} onCopyEmail={() => copy(copyEmail)} />}
 			</AnimatePresence>
 			<div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[85] flex justify-center px-4">
 				<AnimatePresence>

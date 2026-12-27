@@ -4,6 +4,7 @@ export type Action =
 	| { kind: 'scroll'; target: string }
 	| { kind: 'open'; href: string }
 	| { kind: 'copy'; text: string; toast: string }
+	| { kind: 'focus'; target: string; within: string }
 	| { kind: 'terminal' };
 
 export const groups = ['Sections', 'Experience', 'Projects', 'Actions'] as const;
@@ -44,6 +45,14 @@ export const commands: readonly Command[] = [
 			action: { kind: 'open', href: p.url },
 		}),
 	),
+	{
+		id: 'compose',
+		group: 'Actions',
+		label: 'Compose a message',
+		detail: 'Build a note in Contact',
+		keywords: 'write mail send hello message contact',
+		action: { kind: 'focus', target: 'composer', within: '[role="radio"][tabindex="0"]' },
+	},
 	{ id: 'copy-email', group: 'Actions', label: 'Copy email', detail: profile.email, keywords: 'contact mail reach hire', action: copyEmail },
 	{ id: 'github', group: 'Actions', label: 'Open GitHub', detail: profile.links.github.replace('https://', ''), keywords: 'code repos', action: { kind: 'open', href: profile.links.github } },
 	{ id: 'linkedin', group: 'Actions', label: 'Open LinkedIn', detail: profile.links.linkedin.replace('https://', ''), keywords: 'resume cv network', action: { kind: 'open', href: profile.links.linkedin } },
