@@ -174,7 +174,7 @@ function Row({
 				<p className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-400 md:hidden">
 					<span className={current ? 'text-zinc-100' : undefined}>{range}</span>
 					<span aria-hidden> · </span>
-					{experience.location}
+					<span className="whitespace-nowrap">{experience.location}</span>
 				</p>
 				<h3 className="text-[17px] font-medium leading-snug tracking-tight text-zinc-50 md:text-lg">{experience.role}</h3>
 				<a
