@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 const VERTEX = `
 attribute vec2 aPos;
@@ -13,6 +13,7 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uMouse;
 uniform vec3 uAccent;
+uniform vec3 uRipples[6];
 
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -60,6 +61,22 @@ void main() {
   vec2 m = (uMouse - 0.5) * vec2(aspect, 1.0);
   float t = uTime * 0.03;
 
+  vec2 warp = vec2(0.0);
+  float ring = 0.0;
+  for (int i = 0; i < 6; i++) {
+    vec3 rp = uRipples[i];
+    float age = uTime - rp.z;
+    if (age < 0.0 || age > 3.5) continue;
+    vec2 dv = p - (rp.xy - 0.5) * vec2(aspect, 1.0);
+    float d = length(dv);
+    float fade = 1.0 - age / 3.5;
+    fade *= fade;
+    float band = exp(-pow((d - age * 0.45) * 8.0, 2.0)) * fade;
+    warp += dv / (d + 0.001) * band * 0.14;
+    ring += band / (1.0 + d * 2.5);
+  }
+  p += warp;
+
   vec2 drift = p * vec2(0.55, 0.8) + m * 0.05;
   vec2 q = vec2(fbm(drift + vec2(0.0, t)), fbm(drift + vec2(5.2, -t * 0.8)));
   vec2 r = vec2(
@@ -74,7 +91,7 @@ void main() {
   float pool = exp(-1.6 * length((p - anchor) * vec2(0.7, 1.0)));
   float field = smoothstep(0.42, 1.0, f) * curtain * (0.25 + 0.75 * pool) * rays;
   float glow = exp(-3.2 * length(p - m)) * 0.1;
-  float intensity = field * 0.9 + glow;
+  float intensity = field * (0.9 + ring * 1.2) + glow + ring * 0.16;
 
   vec3 ink = vec3(0.035, 0.035, 0.043);
   vec3 col = ink;
@@ -93,6 +110,9 @@ void main() {
 `;
 
 const RENDER_SCALE = 0.5;
+export const MAX_RIPPLES = 6;
+
+export type Ripple = { u: number; v: number; at: number };
 
 function readAccent(): [number, number, number] {
 	const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().split(/\s+/).map(Number);
@@ -122,7 +142,7 @@ function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
 	return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
-export default function ShaderBackground({ className }: { className?: string }) {
+export default function ShaderBackground({ className, ripples }: { className?: string; ripples: RefObject<Ripple[]> }) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const [running, setRunning] = useState(false);
 
@@ -145,6 +165,8 @@ export default function ShaderBackground({ className }: { className?: string }) 
 		const uRes = gl.getUniformLocation(program, 'uRes');
 		const uTime = gl.getUniformLocation(program, 'uTime');
 		const uMouse = gl.getUniformLocation(program, 'uMouse');
+		const uRipples = gl.getUniformLocation(program, 'uRipples');
+		const rippleData = new Float32Array(MAX_RIPPLES * 3);
 		gl.uniform3fv(gl.getUniformLocation(program, 'uAccent'), readAccent());
 
 		const resize = () => {
@@ -182,6 +204,14 @@ export default function ShaderBackground({ className }: { className?: string }) 
 			mouse.y += (mouse.ty - mouse.y) * 0.035;
 			gl.uniform1f(uTime, (now - start) / 1000);
 			gl.uniform2f(uMouse, mouse.x, mouse.y);
+			const list = ripples.current ?? [];
+			for (let i = 0; i < MAX_RIPPLES; i++) {
+				const ripple = list[list.length - 1 - i];
+				rippleData[i * 3] = ripple?.u ?? 0;
+				rippleData[i * 3 + 1] = ripple ? 1 - ripple.v : 0;
+				rippleData[i * 3 + 2] = ripple ? (ripple.at - start) / 1000 : -100;
+			}
+			gl.uniform3fv(uRipples, rippleData);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
 			if (!shown) {
 				shown = true;
@@ -204,7 +234,7 @@ export default function ShaderBackground({ className }: { className?: string }) 
 			window.removeEventListener('pointermove', onPointerMove);
 			canvas.removeEventListener('webglcontextlost', onLost);
 		};
-	}, []);
+	}, [ripples]);
 
 	return (
 		<canvas

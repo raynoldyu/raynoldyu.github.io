@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import { MotionConfig } from 'framer-motion';
+import Intro, { introScript } from './components/Intro';
 import { profile } from './content';
 import './globals.css';
 
@@ -42,8 +43,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	return (
-		<html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
+		<html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
+			<head>
+				<script dangerouslySetInnerHTML={{ __html: introScript }} />
+			</head>
 			<body className="font-sans">
+				<Intro />
 				<MotionConfig reducedMotion="user">{children}</MotionConfig>
 				<div aria-hidden className="grain" />
 			</body>
