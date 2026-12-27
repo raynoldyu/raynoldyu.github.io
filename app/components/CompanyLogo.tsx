@@ -5,8 +5,8 @@ export default function CompanyLogo({ experience, size, className }: { experienc
 	const { logo, company } = experience;
 	return (
 		<span
-			className={`grid shrink-0 place-items-center overflow-hidden rounded-[28%] ${logo ? 'bg-zinc-50 p-[12%]' : 'bg-accent/[0.12] ring-1 ring-inset ring-accent/40'} ${className ?? ''}`}
-			style={{ width: size, height: size }}
+			className={`grid shrink-0 place-items-center overflow-hidden rounded-[28%] ${logo ? 'bg-zinc-50' : 'bg-accent/[0.12] ring-1 ring-inset ring-accent/40'} ${className ?? ''}`}
+			style={{ width: size, height: size, padding: logo ? Math.round(size * 0.12) : 0 }}
 		>
 			{logo ? (
 				<Image
