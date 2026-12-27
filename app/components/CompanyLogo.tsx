@@ -14,7 +14,7 @@ export default function CompanyLogo({ experience, size, className }: { experienc
 					alt=""
 					width={size}
 					height={size}
-					unoptimized
+					unoptimized={logo.endsWith('.svg')}
 					draggable={false}
 					className="h-full w-full rounded-[18%] object-contain"
 				/>
