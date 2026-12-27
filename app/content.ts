@@ -156,6 +156,20 @@ export const projects: readonly Project[] = [
 	},
 ];
 
+export type HobbyId = 'mcu' | 'tcg' | 'skiing' | 'running' | 'noodles';
+
+export type Hobby = { id: HobbyId; title: string; kicker: string; line: string; cursor: string };
+
+export const hobbiesIntro = 'Hooked back into the MCU, into TCGs, skiing, running and trying noodles.';
+
+export const hobbies: readonly Hobby[] = [
+	{ id: 'mcu', title: 'Hooked back into the MCU', kicker: 'MCU', line: 'I got pulled right back in. Go on, give it a snap.', cursor: 'Snap' },
+	{ id: 'tcg', title: 'Into TCGs', kicker: 'TCGs', line: 'So I made a card of myself. Tilt it, then flip it.', cursor: 'Flip' },
+	{ id: 'skiing', title: 'Out on the slopes', kicker: 'Skiing', line: 'Cold air and fresh snow. Carve a line through it.', cursor: 'Carve' },
+	{ id: 'running', title: 'Out for a run', kicker: 'Running', line: 'One foot in front of the other. Keep scrolling to follow the route.', cursor: 'Scroll' },
+	{ id: 'noodles', title: 'Trying new noodles', kicker: 'Noodles', line: 'Every new bowl is worth a try. Pull the chopsticks up.', cursor: 'Pull' },
+];
+
 export function experienceId(experience: Experience): string {
 	return `exp-${experience.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 }
