@@ -159,6 +159,14 @@ export const projects: readonly Project[] = [
 	},
 ];
 
+export type ComposerSlot = { id: 'intent' | 'topic' | 'timing'; label: string; options: readonly [string, ...string[]] };
+
+export const composerSlots = [
+	{ id: 'intent', label: "I'd like to", options: ['talk about a role', 'collaborate on a project', 'grab a virtual coffee', 'just say hi'] },
+	{ id: 'topic', label: 'about', options: ['backend systems', 'data & privacy', 'frontend / UX', 'something else'] },
+	{ id: 'timing', label: 'when', options: ['this week', 'this month', 'whenever'] },
+] as const satisfies readonly ComposerSlot[];
+
 export function experienceId(experience: Experience): string {
 	return `exp-${experience.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 }
