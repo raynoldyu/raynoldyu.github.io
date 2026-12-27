@@ -70,7 +70,7 @@ export default function ContactSection() {
 				id="contact-heading"
 				initial={{ opacity: 0, y: 30 }}
 				whileInView={{ opacity: 1, y: 0 }}
-				viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+				viewport={{ once: true }}
 				transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
 				className="mt-6 font-serif text-[clamp(3.5rem,12vw,10.5rem)] font-normal leading-[0.88] tracking-[-0.035em] text-zinc-50"
 			>
