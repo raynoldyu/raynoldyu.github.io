@@ -1,9 +1,46 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { profile, sections, type SectionId } from '../content';
+import { useCommand } from './command/CommandLayer';
+import { FINE_POINTER, useMediaQuery } from './hooks';
 import { GitHubIcon, LinkedInIcon } from './icons';
+
+function useModifierLabel() {
+	const [label, setLabel] = useState('⌘K');
+	useEffect(() => {
+		if (!/Mac|iPhone|iPad/.test(navigator.platform)) setLabel('Ctrl K');
+	}, []);
+	return label;
+}
+
+function PaletteChip() {
+	const { openPalette } = useCommand();
+	const fine = useMediaQuery(FINE_POINTER, true);
+	const shortcut = useModifierLabel();
+	return (
+		<button
+			type="button"
+			onClick={openPalette}
+			aria-label="Open command palette"
+			aria-keyshortcuts="Meta+K Control+K"
+			className="ml-1 flex h-8 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 font-mono text-[11px] text-zinc-300 transition-colors hover:border-white/25 hover:text-zinc-50"
+		>
+			<svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.5}>
+				<circle cx="7" cy="7" r="4.5" />
+				<path d="m10.5 10.5 3 3" strokeLinecap="round" />
+			</svg>
+			<span className={fine ? '' : 'sr-only'}>{shortcut}</span>
+		</button>
+	);
+}
+
+function ScrollProgress() {
+	const { scrollYProgress } = useScroll();
+	const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40, mass: 0.3 });
+	return <motion.span aria-hidden style={{ scaleX }} className="absolute inset-x-0 bottom-[-1px] h-px origin-left bg-gradient-to-r from-accent/30 via-accent to-accent" />;
+}
 
 function useScrolled(threshold: number) {
 	const [scrolled, setScrolled] = useState(false);
@@ -71,7 +108,7 @@ export default function Nav() {
 								<a
 									href={`#${id}`}
 									aria-current={active === id ? 'location' : undefined}
-									className={`relative block rounded-full px-3 py-1.5 text-[13px] transition-colors ${
+									className={`relative block rounded-full px-2.5 py-1.5 text-[13px] transition-colors sm:px-3 ${
 										active === id ? 'text-zinc-50' : 'text-zinc-400 hover:text-zinc-100'
 									}`}
 								>
@@ -87,8 +124,8 @@ export default function Nav() {
 							</li>
 						))}
 					</ul>
-					<span aria-hidden className="mx-1 hidden h-4 w-px bg-white/10 sm:block" />
-					<ul className="hidden items-center sm:flex">
+					<span aria-hidden className="mx-1 hidden h-4 w-px bg-white/10 md:block" />
+					<ul className="hidden items-center md:flex">
 						{socials.map(({ label, href, Icon }) => (
 							<li key={label}>
 								<a
@@ -96,6 +133,7 @@ export default function Nav() {
 									target="_blank"
 									rel="noopener noreferrer"
 									aria-label={label}
+									data-cursor="Open"
 									className="grid h-8 w-8 place-items-center rounded-full text-zinc-400 transition-colors hover:text-zinc-50"
 								>
 									<Icon className="h-[15px] w-[15px]" />
@@ -103,8 +141,10 @@ export default function Nav() {
 							</li>
 						))}
 					</ul>
+					<PaletteChip />
 				</div>
 			</nav>
+			<ScrollProgress />
 		</header>
 	);
 }
