@@ -160,7 +160,10 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 
 	const close = useCallback(() => {
 		setOverlay('closed');
-		requestAnimationFrame(() => returnFocus.current?.focus({ preventScroll: true }));
+		requestAnimationFrame(() => {
+			const target = returnFocus.current;
+			if (target && target !== document.body && target.isConnected) target.focus({ preventScroll: true });
+		});
 	}, []);
 
 	const copy = useCallback(({ text, toast }: Extract<Action, { kind: 'copy' }>) => {
@@ -202,7 +205,7 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 					if (current === 'closed' && document.activeElement instanceof HTMLElement) returnFocus.current = document.activeElement;
 					return current === 'palette' ? 'closed' : 'palette';
 				});
-			} else if (e.key === '`' && !e.metaKey && !e.ctrlKey && !isEditable(e.target)) {
+			} else if (e.key === '`' && !e.metaKey && !e.ctrlKey && (!isEditable(e.target) || (e.target as Element).closest('[data-palette]'))) {
 				e.preventDefault();
 				show('terminal');
 			}

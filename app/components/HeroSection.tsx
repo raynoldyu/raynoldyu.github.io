@@ -52,7 +52,7 @@ function Hint({ fine, done }: { fine: boolean; done: boolean }) {
 	return (
 		<span
 			aria-hidden
-			className={`pointer-events-none absolute left-1/2 top-5 hidden -translate-x-1/2 items-center gap-2 text-zinc-400 transition-opacity duration-700 sm:flex ${done ? 'opacity-0' : 'opacity-100'}`}
+			className={`pointer-events-none absolute left-1/2 top-5 hidden -translate-x-1/2 items-center gap-2 text-zinc-400 transition-opacity duration-700 sm:flex motion-reduce:!hidden ${done ? 'opacity-0' : 'opacity-100'}`}
 		>
 			<span className="h-1 w-1 animate-pulse rounded-full bg-accent" />
 			{fine ? 'move · click' : 'tap'}
@@ -125,7 +125,7 @@ export default function HeroSection() {
 							<LocalTime />
 						</span>
 					</div>
-					{!reduced && <Hint fine={fine} done={touched} />}
+					<Hint fine={fine} done={touched} />
 					<a href="#experience" className="group flex items-end gap-3 leading-none transition-colors hover:text-zinc-200">
 						Scroll
 						<span aria-hidden className="scroll-cue relative block h-9 w-px overflow-hidden bg-white/15" />

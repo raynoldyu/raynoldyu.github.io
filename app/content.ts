@@ -181,7 +181,7 @@ export function yearsBuilding(now: Date): number {
 export const stats = {
 	companies: new Set(experiences.map((e) => e.company)).size,
 	cities: new Set(experiences.map((e) => e.location)).size,
-	firstYear: firstStart.year,
+	internships: experiences.filter((e) => /\bIntern\b/.test(e.role)).length,
 } as const;
 
 export function formatYearMonth({ month, year }: YearMonth): string {

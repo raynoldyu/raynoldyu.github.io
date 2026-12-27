@@ -63,6 +63,7 @@ void main() {
 
   vec2 warp = vec2(0.0);
   float ring = 0.0;
+  float line = 0.0;
   for (int i = 0; i < 6; i++) {
     vec3 rp = uRipples[i];
     float age = uTime - rp.z;
@@ -74,6 +75,7 @@ void main() {
     float band = exp(-pow((d - age * 0.45) * 8.0, 2.0)) * fade;
     warp += dv / (d + 0.001) * band * 0.14;
     ring += band / (1.0 + d * 2.5);
+    line += exp(-pow((d - age * 0.45) * 34.0, 2.0)) * fade / (1.0 + d * 1.5);
   }
   p += warp;
 
@@ -102,6 +104,7 @@ void main() {
   col = mix(ink, col, smoothstep(0.0, 0.55, uv.y));
   float vig = smoothstep(1.35, 0.25, length(p * vec2(0.75, 1.0)));
   col = mix(ink, col, vig);
+  col += (uAccent * 0.5 + vec3(0.1)) * line * 0.32;
 
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   col += (n - 0.5) / 255.0;
