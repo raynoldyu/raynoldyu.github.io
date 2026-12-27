@@ -104,7 +104,7 @@ void main() {
   col = mix(ink, col, smoothstep(0.0, 0.55, uv.y));
   float vig = smoothstep(1.35, 0.25, length(p * vec2(0.75, 1.0)));
   col = mix(ink, col, vig);
-  col += (uAccent * 0.5 + vec3(0.1)) * line * 0.32;
+  col += (uAccent * 0.5 + vec3(0.1)) * line * 0.5;
 
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   col += (n - 0.5) / 255.0;
