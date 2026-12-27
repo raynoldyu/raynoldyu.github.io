@@ -1,4 +1,6 @@
-type Month = 'Jan' | 'Feb' | 'Mar' | 'Apr' | 'May' | 'Jun' | 'Jul' | 'Aug' | 'Sept' | 'Oct' | 'Nov' | 'Dec';
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'] as const;
+
+type Month = (typeof months)[number];
 
 export type YearMonth = { month: Month; year: number };
 
@@ -6,7 +8,8 @@ type ExternalUrl = `https://${string}`;
 
 export type Experience = {
 	company: string;
-	logo: `/${string}.png` | null;
+	logo: `/${string}.${'png' | 'svg'}` | null;
+	stack?: readonly string[];
 	role: string;
 	location: string;
 	start: YearMonth;
@@ -54,12 +57,13 @@ export type SectionId = (typeof sections)[number]['id'];
 export const experiences: readonly Experience[] = [
 	{
 		company: 'Amazon',
-		logo: null,
+		logo: '/amazon_icon.svg',
 		role: 'Software Development Engineer',
 		location: 'Toronto, ON',
 		start: { month: 'Jun', year: 2026 },
 		end: 'Present',
 		summary: ['Building privacy-safe data sharing for Amazon Ads measurement partners.'],
+		stack: ['Java', 'TypeScript', 'AWS CDK', 'AWS Lambda', 'Step Functions', 'Spark SQL'],
 		url: 'https://advertising.amazon.com/',
 	},
 	{
@@ -154,6 +158,31 @@ export const projects: readonly Project[] = [
 		url: 'https://github.com/AdrielDeVera/mse436',
 	},
 ];
+
+export const manifesto =
+	'I build the *systems* behind the screen. Privacy-safe data sharing at Amazon, faster car search at AutoTrader, tools for digital investigations at Magnet.';
+
+export function experienceId(experience: Experience): string {
+	return `exp-${experience.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+}
+
+export const techStack: readonly string[] = [...new Set([...experiences.flatMap((e) => e.stack ?? []), ...projects.flatMap((p) => p.tech)])];
+
+function monthCount({ month, year }: YearMonth): number {
+	return year * 12 + months.indexOf(month);
+}
+
+const firstStart = experiences.map((e) => e.start).reduce((a, b) => (monthCount(a) <= monthCount(b) ? a : b));
+
+export function yearsBuilding(now: Date): number {
+	return Math.floor((now.getFullYear() * 12 + now.getMonth() - monthCount(firstStart)) / 12);
+}
+
+export const stats = {
+	companies: new Set(experiences.map((e) => e.company)).size,
+	cities: new Set(experiences.map((e) => e.location)).size,
+	firstYear: firstStart.year,
+} as const;
 
 export function formatYearMonth({ month, year }: YearMonth): string {
 	return `${month} ${year}`;

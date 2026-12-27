@@ -1,30 +1,11 @@
 'use client';
 
 import { motion, useScroll, useSpring } from 'framer-motion';
-import Image from 'next/image';
 import { useRef } from 'react';
 import { experiences, formatRange, type Experience } from '../content';
+import CompanyLogo from './CompanyLogo';
 import { ArrowUpRight } from './icons';
 import SectionHeading from './SectionHeading';
-
-function CompanyMark({ experience }: { experience: Experience }) {
-	if (experience.logo === null) {
-		return (
-			<span className="grid h-full w-full place-items-center bg-accent/[0.12] font-serif text-[22px] italic leading-none text-accent">
-				{experience.company.charAt(0)}
-			</span>
-		);
-	}
-	return (
-		<Image
-			src={experience.logo}
-			alt=""
-			width={40}
-			height={40}
-			className="h-full w-full object-cover"
-		/>
-	);
-}
 
 function Row({ experience }: { experience: Experience }) {
 	const range = formatRange(experience.start, experience.end);
@@ -45,12 +26,12 @@ function Row({ experience }: { experience: Experience }) {
 				<p className={current ? 'text-zinc-100' : undefined}>{range}</p>
 				<p>{experience.location}</p>
 			</div>
-			<div
-				className={`relative z-10 h-10 w-10 overflow-hidden rounded-xl ring-1 ring-inset transition-shadow duration-300 ${
-					current ? 'ring-accent/40' : 'ring-white/10 group-hover:ring-white/25'
-				} bg-ink`}
-			>
-				<CompanyMark experience={experience} />
+			<div className="relative z-10 h-10 w-10 rounded-[28%] bg-ink">
+				<CompanyLogo
+					experience={experience}
+					size={40}
+					className={`transition-transform duration-300 group-hover:scale-105 ${current ? 'shadow-[0_0_0_3px_rgb(var(--accent)/0.35)]' : ''}`}
+				/>
 			</div>
 			<div className="relative min-w-0">
 				<p className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-400 md:hidden">
