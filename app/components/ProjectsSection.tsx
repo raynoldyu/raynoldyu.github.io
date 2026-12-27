@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { profile, projects, type Project } from '../content';
+import { sceneAttr } from '../scenes';
 import { prefersReducedMotion } from './hooks';
 import { ArrowUpRight, GitHubIcon } from './icons';
 import SectionHeading from './SectionHeading';
@@ -214,7 +215,7 @@ export default function ProjectsSection() {
 	const { ref, edges, page } = useDragScroll();
 
 	return (
-		<section id="projects" aria-labelledby="projects-heading" className="scroll-mt-16 py-16 md:py-28">
+		<section id="projects" aria-labelledby="projects-heading" {...sceneAttr('projects')} className="scroll-mt-16 py-16 md:py-28">
 			<div className="mx-auto flex max-w-6xl items-end justify-between gap-6 px-5 sm:px-8">
 				<SectionHeading id="projects-heading" index="02" label="Projects">
 					Things I&rsquo;ve <em className="italic text-zinc-400">built</em>

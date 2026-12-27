@@ -3,6 +3,7 @@
 import { animate, AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, type MotionValue } from 'framer-motion';
 import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type PointerEvent } from 'react';
 import { experienceId, experiences, formatRange, stats, yearsBuilding, type Experience } from '../content';
+import { sceneAttr } from '../scenes';
 import CompanyLogo from './CompanyLogo';
 import { FINE_POINTER, useMediaQuery } from './hooks';
 import { ArrowUpRight } from './icons';
@@ -226,7 +227,7 @@ export default function ExperienceSection() {
 	};
 
 	return (
-		<section id="experience" aria-labelledby="experience-heading" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 md:py-28">
+		<section id="experience" aria-labelledby="experience-heading" {...sceneAttr('experience')} className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 md:py-28">
 			<SectionHeading id="experience-heading" index="01" label="Experience">
 				Where I&rsquo;ve <em className="italic text-zinc-400">worked</em>
 			</SectionHeading>
