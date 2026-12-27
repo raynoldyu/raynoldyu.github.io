@@ -3,10 +3,11 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { profile } from '../content';
+import { sceneAttr } from '../scenes';
+import { addRipple } from './ambient/ripples';
 import { FINE_POINTER, useMediaQuery } from './hooks';
 import InteractiveName from './InteractiveName';
 import { INTRO_SECONDS } from './Intro';
-import ShaderBackground, { MAX_RIPPLES, type Ripple } from './ShaderBackground';
 
 const nameWords = [{ text: profile.firstName }, { text: profile.lastName, className: 'italic text-accent' }] as const;
 
@@ -63,15 +64,13 @@ function Hint({ fine, done }: { fine: boolean; done: boolean }) {
 export default function HeroSection() {
 	const [introDelay] = useState(() => (typeof document !== 'undefined' && document.documentElement.dataset.intro === 'play' ? INTRO_SECONDS : 0));
 	const areaRef = useRef<HTMLElement>(null);
-	const ripples = useRef<Ripple[]>([]);
 	const [touched, setTouched] = useState(false);
 	const reduced = useReducedMotion() ?? false;
 	const fine = useMediaQuery(FINE_POINTER, true);
 
 	const onPointerDown = (e: PointerEvent<HTMLElement>) => {
 		if (reduced || !e.isPrimary) return;
-		const rect = e.currentTarget.getBoundingClientRect();
-		ripples.current = [...ripples.current, { u: (e.clientX - rect.left) / rect.width, v: (e.clientY - rect.top) / rect.height, at: performance.now() }].slice(-MAX_RIPPLES);
+		addRipple(e.clientX, e.clientY);
 		setTouched(true);
 	};
 
@@ -80,12 +79,9 @@ export default function HeroSection() {
 			id="top"
 			ref={areaRef}
 			onPointerDown={onPointerDown}
-			className="relative isolate flex h-[100svh] min-h-[620px] max-h-[1100px] select-none flex-col overflow-hidden"
+			{...sceneAttr('hero')}
+			className="relative flex h-[100svh] min-h-[620px] max-h-[1100px] select-none flex-col overflow-hidden"
 		>
-			<div aria-hidden className="hero-fallback absolute inset-0 -z-10" />
-			<ShaderBackground className="absolute inset-0 -z-10" ripples={ripples} />
-			<div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-b from-transparent to-ink" />
-
 			<div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end px-5 pb-8 sm:px-8 md:pb-12">
 				<FadeUp delay={introDelay + 0.1}>
 					<a
