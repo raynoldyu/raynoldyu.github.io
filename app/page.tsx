@@ -15,7 +15,7 @@ export default function MinimalModernPortfolio() {
 	}, []);
 
 	return (
-		<div className="min-h-screen bg-black text-white light:bg-white light:text-black">
+		<div className="min-h-screen bg-black text-white">
 			<HeroSection />
 			<ExperienceSection />
 			<ProjectsSection />

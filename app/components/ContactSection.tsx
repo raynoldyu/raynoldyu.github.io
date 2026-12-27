@@ -1,30 +1,6 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-
 export default function ContactSection() {
-	// Theme toggle logic
-	const [theme, setTheme] = useState('dark');
-	useEffect(() => {
-		// On mount, check localStorage or system preference
-		const stored = typeof window !== 'undefined' ? localStorage.getItem('theme') : null;
-		if (stored) setTheme(stored);
-		else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) setTheme('light');
-		else setTheme('dark');
-		// Apply theme to body
-		document.body.classList.remove('light', 'dark');
-		document.body.classList.add(stored || 'dark');
-	}, []);
-	useEffect(() => {
-		document.body.classList.remove('light', 'dark');
-		document.body.classList.add(theme);
-		if (typeof window !== 'undefined') localStorage.setItem('theme', theme);
-	}, [theme]);
-
 	return (
 		<>
-			{/* Removed Light/Dark Mode Toggle button */}
-			{/* Contact Icons */}
 			<div className="fixed top-6 right-8 z-50 flex gap-4">
 				<a href="https://github.com/raynoldyu" target="_blank" rel="noopener noreferrer" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
 					<svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
