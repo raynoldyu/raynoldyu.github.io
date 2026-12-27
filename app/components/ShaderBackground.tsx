@@ -192,17 +192,24 @@ export default function ShaderBackground({ className, ripples }: { className?: s
 		window.addEventListener('pointermove', onPointerMove, { passive: true });
 
 		let visible = true;
+		let lost = false;
+		let frame = 0;
+		const wake = () => {
+			if (!frame && !lost && visible && !document.hidden) frame = requestAnimationFrame(draw);
+		};
 		const intersection = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
+			wake();
 		});
 		intersection.observe(canvas);
+		document.addEventListener('visibilitychange', wake);
 
 		const start = performance.now() - 40_000;
-		let frame = 0;
 		let shown = false;
 		const draw = (now: number) => {
-			frame = requestAnimationFrame(draw);
+			frame = 0;
 			if (!visible || document.hidden) return;
+			frame = requestAnimationFrame(draw);
 			mouse.x += (mouse.tx - mouse.x) * 0.035;
 			mouse.y += (mouse.ty - mouse.y) * 0.035;
 			gl.uniform1f(uTime, (now - start) / 1000);
@@ -221,10 +228,11 @@ export default function ShaderBackground({ className, ripples }: { className?: s
 				setRunning(true);
 			}
 		};
-		frame = requestAnimationFrame(draw);
+		wake();
 
 		const onLost = (e: Event) => {
 			e.preventDefault();
+			lost = true;
 			cancelAnimationFrame(frame);
 			setRunning(false);
 		};
@@ -234,6 +242,7 @@ export default function ShaderBackground({ className, ripples }: { className?: s
 			cancelAnimationFrame(frame);
 			resizeObserver.disconnect();
 			intersection.disconnect();
+			document.removeEventListener('visibilitychange', wake);
 			window.removeEventListener('pointermove', onPointerMove);
 			canvas.removeEventListener('webglcontextlost', onLost);
 		};
