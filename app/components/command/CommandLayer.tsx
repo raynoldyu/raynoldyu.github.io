@@ -206,10 +206,8 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 		const onKeyDown = (e: globalThis.KeyboardEvent) => {
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
 				e.preventDefault();
-				setOverlay((current) => {
-					if (current === 'closed' && document.activeElement instanceof HTMLElement) returnFocus.current = document.activeElement;
-					return current === 'palette' ? 'closed' : 'palette';
-				});
+				if (overlay === 'palette') close();
+				else show('palette');
 			} else if (e.key === '`' && !e.metaKey && !e.ctrlKey && (!isEditable(e.target) || (e.target as Element).closest('[data-palette]'))) {
 				e.preventDefault();
 				show('terminal');
@@ -217,7 +215,7 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 		};
 		window.addEventListener('keydown', onKeyDown);
 		return () => window.removeEventListener('keydown', onKeyDown);
-	}, [show]);
+	}, [overlay, show, close]);
 
 	useEffect(() => {
 		if (!toast) return;
