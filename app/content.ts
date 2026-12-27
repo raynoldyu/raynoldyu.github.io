@@ -159,9 +159,6 @@ export const projects: readonly Project[] = [
 	},
 ];
 
-export const manifesto =
-	'I build the *systems* behind the screen. Privacy-safe data sharing at Amazon, faster car search at AutoTrader, tools for digital investigations at Magnet.';
-
 export function experienceId(experience: Experience): string {
 	return `exp-${experience.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 }
