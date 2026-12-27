@@ -1,0 +1,95 @@
+.art [data-dust] {
+	transition: opacity 0.36s ease-out, filter 0.36s ease-out;
+}
+
+/* The canvas owns the pixels while they dust; the SVG fades back in over the reassembled raster. */
+.art[data-phase='dust'] [data-dust] {
+	visibility: hidden;
+	opacity: 0;
+	transition: none;
+}
+
+/* Reduced motion: the snap is an instant toggle to ash. */
+.art[data-snapped] [data-dust] {
+	opacity: 0.32;
+	filter: grayscale(1) sepia(0.55) brightness(0.55);
+	transition: none;
+}
+
+.hand {
+	cursor: pointer;
+	outline: none;
+}
+
+.hand:focus-visible .ring {
+	opacity: 1;
+}
+
+.middle,
+.thumb {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+}
+
+.thumb {
+	transform-origin: 0% 100%;
+}
+
+.art[data-phase='flash'] .middle {
+	animation: snapMiddle 0.42s ease-in-out;
+}
+
+.art[data-phase='flash'] .thumb {
+	animation: snapThumb 0.42s ease-in-out;
+}
+
+.art[data-phase='flash'] .flare {
+	animation: flare 0.62s ease-out;
+}
+
+.art[data-phase='flash'] .hand {
+	animation: handFlash 0.62s ease-out;
+}
+
+@keyframes snapMiddle {
+	50% {
+		transform: rotate(9deg) translateY(4px);
+	}
+}
+
+@keyframes snapThumb {
+	50% {
+		transform: rotate(-12deg);
+	}
+}
+
+@keyframes flare {
+	0% {
+		opacity: 0;
+	}
+	45% {
+		opacity: 0.95;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes handFlash {
+	0%,
+	35% {
+		filter: none;
+	}
+	50% {
+		filter: brightness(1.7) saturate(0.6);
+	}
+	100% {
+		filter: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.art [data-dust] {
+		transition: none;
+	}
+}
