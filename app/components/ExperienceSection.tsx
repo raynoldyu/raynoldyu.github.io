@@ -117,7 +117,7 @@ function PreviewCard({ preview, x, y }: { preview: Preview | null; x: MotionValu
 							</div>
 						</div>
 						<p className="relative mt-4 text-[13px] leading-relaxed text-zinc-300">{preview.experience.summary[0]}</p>
-						<p className="relative mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">{preview.experience.location}</p>
+						<p className="relative mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">{preview.experience.location}</p>
 					</motion.div>
 				)}
 			</AnimatePresence>

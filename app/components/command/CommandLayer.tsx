@@ -99,13 +99,13 @@ function Palette({ onClose, onRun }: { onClose: () => void; onRun: (action: Acti
 						placeholder="Search, or type / for the terminal"
 						spellCheck={false}
 						autoComplete="off"
-						className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-zinc-50 outline-none placeholder:text-zinc-500 focus-visible:outline-none"
+						className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-zinc-50 outline-none placeholder:text-zinc-400 focus-visible:outline-none"
 					/>
-					<kbd className="rounded-md border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">esc</kbd>
+					<kbd className="rounded-md border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">esc</kbd>
 				</div>
 				<ul id="palette-list" role="listbox" aria-label="Results" className="max-h-[min(400px,52svh)] overflow-y-auto overscroll-contain p-2">
 					{results.length === 0 && (
-						<li role="presentation" className="px-3 py-8 text-center text-sm text-zinc-500">
+						<li role="presentation" className="px-3 py-8 text-center text-sm text-zinc-400">
 							No results for &ldquo;{query}&rdquo;
 						</li>
 					)}
@@ -115,7 +115,7 @@ function Palette({ onClose, onRun }: { onClose: () => void; onRun: (action: Acti
 						const isActive = command === selected;
 						return (
 							<li key={command.id} role="presentation">
-								{header && <p className="px-3 pb-1 pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-600">{header}</p>}
+								{header && <p className="px-3 pb-1 pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">{header}</p>}
 								<div
 									id={`palette-${command.id}`}
 									role="option"
@@ -130,13 +130,13 @@ function Palette({ onClose, onRun }: { onClose: () => void; onRun: (action: Acti
 										<span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${isActive ? 'bg-accent' : 'bg-zinc-700'}`} />
 										<span className="truncate text-[14px]">{command.label}</span>
 									</span>
-									<span className="truncate text-right text-[12px] text-zinc-500">{query ? command.group : command.detail}</span>
+									<span className="truncate text-right text-[12px] text-zinc-400">{query ? command.group : command.detail}</span>
 								</div>
 							</li>
 						);
 					})}
 				</ul>
-				<div className="flex items-center gap-4 border-t border-white/[0.06] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
+				<div className="flex items-center gap-4 border-t border-white/[0.06] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">
 					<span>↑↓ move</span>
 					<span>↵ select</span>
 					<span className="ml-auto">` terminal</span>

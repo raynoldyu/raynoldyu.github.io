@@ -151,7 +151,7 @@ export default function Terminal({ onClose, onCopyEmail }: { onClose: () => void
 				transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
 				onMouseUp={() => window.getSelection()?.isCollapsed && inputRef.current?.focus()}
 			>
-				<div className="flex h-9 shrink-0 items-center gap-2 border-b border-white/[0.06] px-3.5 text-[11px] text-zinc-500">
+				<div className="flex h-9 shrink-0 items-center gap-2 border-b border-white/[0.06] px-3.5 text-[11px] text-zinc-400">
 					<button type="button" aria-label="Close terminal" onClick={onClose} className="h-3 w-3 rounded-full bg-[#ff5f57]" />
 					<span aria-hidden className="h-3 w-3 rounded-full bg-zinc-700" />
 					<span aria-hidden className="h-3 w-3 rounded-full bg-zinc-700" />
@@ -162,7 +162,7 @@ export default function Terminal({ onClose, onCopyEmail }: { onClose: () => void
 						<p
 							key={line.id}
 							className={`whitespace-pre-wrap break-words ${
-								{ input: 'text-zinc-100', out: 'text-zinc-400', accent: 'text-accent', dim: 'text-zinc-600' }[line.tone]
+								{ input: 'text-zinc-100', out: 'text-zinc-300', accent: 'text-accent', dim: 'text-zinc-400' }[line.tone]
 							}`}
 						>
 							{line.tone === 'input' && <span className="text-accent/80">{PROMPT} </span>}
