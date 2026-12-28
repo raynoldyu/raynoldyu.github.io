@@ -48,6 +48,7 @@ export const profile = {
 export const sections = [
 	{ id: 'experience', label: 'Experience' },
 	{ id: 'projects', label: 'Projects' },
+	{ id: 'off-the-clock', label: 'Off the clock' },
 ] as const;
 
 export type SectionId = (typeof sections)[number]['id'];
@@ -154,6 +155,20 @@ export const projects: readonly Project[] = [
 		tech: ['Python', 'yfinance', 'xgboost', 'scikit-learn', 'streamlit'],
 		url: 'https://github.com/AdrielDeVera/mse436',
 	},
+];
+
+export type HobbyId = 'mcu' | 'tcg' | 'skiing' | 'running' | 'noodles';
+
+export type Hobby = { id: HobbyId; title: string; kicker: string; line: string; cursor: string };
+
+export const hobbiesIntro = 'Hooked back into the MCU, into TCGs, skiing, running and trying noodles.';
+
+export const hobbies: readonly Hobby[] = [
+	{ id: 'mcu', title: 'Hooked back into the MCU', kicker: 'MCU', line: 'From the snap to Doomsday. Pick a chapter.', cursor: 'Snap' },
+	{ id: 'tcg', title: 'Into TCGs', kicker: 'TCGs', line: 'Chasing slabs: Gold Stars, poncho Pikachus, and lately Riftbound.', cursor: 'Pick up' },
+	{ id: 'skiing', title: 'Skiing', kicker: 'Skiing', line: 'Black diamonds only.', cursor: 'Carve' },
+	{ id: 'running', title: 'Running', kicker: 'Running', line: 'Logging kilometres on the waterfront.', cursor: 'Scroll' },
+	{ id: 'noodles', title: 'Trying new noodles', kicker: 'Noodles', line: 'Every new bowl is worth a try. Pull the chopsticks up.', cursor: 'Pull' },
 ];
 
 export function experienceId(experience: Experience): string {

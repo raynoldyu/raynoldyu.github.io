@@ -3,6 +3,8 @@
 import { animate, AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, type MotionValue } from 'framer-motion';
 import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type PointerEvent } from 'react';
 import { experienceId, experiences, formatRange, stats, yearsBuilding, type Experience } from '../content';
+import { sceneAttr } from '../scenes';
+import Reveal from './ambient/Reveal';
 import CompanyLogo from './CompanyLogo';
 import { FINE_POINTER, useMediaQuery } from './hooks';
 import { ArrowUpRight } from './icons';
@@ -141,12 +143,8 @@ function Row({
 		onPreview(experience, { x: rect.right - 320, y: rect.top + 12, from: 'focus' });
 	};
 	return (
-		<motion.li
+		<li
 			id={experienceId(experience)}
-			initial={{ opacity: 0, y: 24 }}
-			whileInView={{ opacity: 1, y: 0 }}
-			viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-			transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
 			onPointerEnter={onPointer}
 			onPointerMove={onPointer}
 			onPointerLeave={() => onPreview(null)}
@@ -195,7 +193,7 @@ function Row({
 					))}
 				</ul>
 			</div>
-		</motion.li>
+		</li>
 	);
 }
 
@@ -226,22 +224,24 @@ export default function ExperienceSection() {
 	};
 
 	return (
-		<section id="experience" aria-labelledby="experience-heading" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 md:py-28">
-			<SectionHeading id="experience-heading" index="01" label="Experience">
-				Where I&rsquo;ve <em className="italic text-zinc-400">worked</em>
-			</SectionHeading>
-			<StatStrip />
-			<ol ref={listRef} className="relative mt-10 md:mt-14">
-				<span aria-hidden className="absolute bottom-10 left-5 top-10 w-px bg-white/[0.08] md:left-[calc(11rem+2rem+20px)]" />
-				<motion.span
-					aria-hidden
-					style={{ scaleY: progress }}
-					className="absolute bottom-10 left-5 top-10 w-px origin-top bg-gradient-to-b from-accent via-accent/70 to-accent/20 md:left-[calc(11rem+2rem+20px)]"
-				/>
-				{experiences.map((experience) => (
-					<Row key={experienceId(experience)} experience={experience} onPreview={onPreview} />
-				))}
-			</ol>
+		<section id="experience" aria-labelledby="experience-heading" {...sceneAttr('experience')} className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 md:py-28">
+			<Reveal>
+				<SectionHeading id="experience-heading" index="01" label="Experience">
+					Where I&rsquo;ve <em className="italic text-zinc-400">worked</em>
+				</SectionHeading>
+				<StatStrip />
+				<ol ref={listRef} className="relative mt-10 md:mt-14">
+					<span aria-hidden className="absolute bottom-10 left-5 top-10 w-px bg-white/[0.08] md:left-[calc(11rem+2rem+20px)]" />
+					<motion.span
+						aria-hidden
+						style={{ scaleY: progress }}
+						className="absolute bottom-10 left-5 top-10 w-px origin-top bg-gradient-to-b from-accent via-accent/70 to-accent/20 md:left-[calc(11rem+2rem+20px)]"
+					/>
+					{experiences.map((experience) => (
+						<Row key={experienceId(experience)} experience={experience} onPreview={onPreview} />
+					))}
+				</ol>
+			</Reveal>
 			{fine && <PreviewCard preview={preview} x={x} y={y} />}
 		</section>
 	);

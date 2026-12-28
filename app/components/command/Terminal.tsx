@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { experiences, formatRange, profile, projects } from '../../content';
+import { experiences, formatRange, hobbies, profile, projects } from '../../content';
 
 type Tone = 'input' | 'out' | 'accent' | 'dim';
 type Line = { id: number; tone: Tone; text: string };
@@ -33,6 +33,12 @@ const programs: Record<string, Program> = {
 	projects: {
 		about: 'things I have built',
 		run: () => ({ lines: projects.flatMap((p) => [['accent', p.title], ['dim', `  ${p.url}`]] as const) }),
+	},
+	hobbies: {
+		about: 'what I do off the clock',
+		run: () => ({
+			lines: [...hobbies.map((h) => ['out', `${h.kicker.padEnd(12)}${h.line}`] as const), ['dim', 'jump to one: open the palette and type its name']],
+		}),
 	},
 	contact: {
 		about: 'how to reach me',

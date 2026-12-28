@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import { MotionConfig } from 'framer-motion';
+import AmbientLayer from './components/ambient/AmbientLayer';
 import Intro, { introScript } from './components/Intro';
 import { profile } from './content';
 import './globals.css';
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 				<script dangerouslySetInnerHTML={{ __html: introScript }} />
 			</head>
 			<body className="font-sans">
+				<AmbientLayer />
 				<Intro />
 				<MotionConfig reducedMotion="user">{children}</MotionConfig>
 				<div aria-hidden className="grain" />

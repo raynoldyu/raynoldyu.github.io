@@ -1,0 +1,50 @@
+.wash,
+.panel {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transition: opacity 0.7s ease;
+}
+
+.wash[data-on],
+.panel[data-on] {
+	opacity: 1;
+}
+
+.panel {
+	pointer-events: none;
+}
+
+.panel[data-on] {
+	pointer-events: auto;
+}
+
+.tab {
+	position: relative;
+	outline: none;
+	transition: color 0.3s;
+}
+
+.tab:focus-visible {
+	box-shadow: 0 0 0 1px currentColor;
+	border-radius: 6px;
+}
+
+.dot {
+	transition:
+		background-color 0.3s,
+		transform 0.3s;
+}
+
+.tab[aria-selected='true'] .dot {
+	transform: scale(1.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wash,
+	.panel,
+	.tab,
+	.dot {
+		transition: none;
+	}
+}

@@ -1,0 +1,107 @@
+.doom {
+	cursor: pointer;
+	outline: none;
+}
+
+.doom:focus-visible .ring {
+	opacity: 1;
+}
+
+/* Firelight from below, flickering only while the chapter is live. */
+.firelight {
+	opacity: 0.8;
+}
+
+.art[data-live] .firelight {
+	animation: flicker 2.6s steps(13, jump-none) infinite;
+}
+
+/* Glow strength comes from CSS variables the component sets from the cursor distance. */
+.runeGlow,
+.eyeGlow {
+	transition: opacity 0.18s linear;
+}
+
+.runeGlow[data-cluster='pl'] {
+	opacity: var(--pl, 0);
+}
+
+.runeGlow[data-cluster='pr'] {
+	opacity: var(--pr, 0);
+}
+
+.runeGlow[data-cluster='hl'] {
+	opacity: var(--hl, 0);
+}
+
+.runeGlow[data-cluster='hr'] {
+	opacity: var(--hr, 0);
+}
+
+.eyeGlow {
+	opacity: calc(0.08 + var(--eyes, 0) * 0.92);
+}
+
+/* The click: every rune flares, sweeping out from the centre; the eyes flare with them. */
+.flare[data-on] {
+	animation: flare 1.8s ease-out both;
+}
+
+.runeGlow:has(.flare[data-on]) {
+	opacity: 1;
+}
+
+.eyeGlow:has(.flare[data-on]) {
+	opacity: 1;
+}
+
+.glows[data-lit] .runeGlow,
+.glows[data-lit] .eyeGlow {
+	opacity: 1;
+}
+
+@keyframes flare {
+	0% {
+		opacity: 0;
+	}
+	18% {
+		opacity: 1;
+	}
+	70% {
+		opacity: 0.85;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes flicker {
+	0% {
+		opacity: 0.8;
+	}
+	15% {
+		opacity: 0.62;
+	}
+	30% {
+		opacity: 0.9;
+	}
+	45% {
+		opacity: 0.7;
+	}
+	60% {
+		opacity: 0.95;
+	}
+	80% {
+		opacity: 0.66;
+	}
+	100% {
+		opacity: 0.8;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.runeGlow,
+	.eyeGlow {
+		transition: none;
+	}
+}

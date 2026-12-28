@@ -1,0 +1,175 @@
+.group {
+	transition: opacity 0.4s ease;
+}
+
+.group[data-hidden] {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.hand {
+	cursor: pointer;
+	outline: none;
+}
+
+.hand:focus-visible .ring {
+	opacity: 1;
+}
+
+/* Pivot at the thumb root in SVG units, so the thumb and its Time Stone (two groups) snap together. */
+.thumb {
+	transform-box: view-box;
+	transform-origin: 58px 398px;
+}
+
+/* The surge: stones flare, a white-gold band runs up the arm, veins burn, the caption plays out word by word. */
+.art[data-surge] .flare {
+	animation: flare 1.6s ease-out;
+}
+
+.art[data-surge] .surge {
+	animation: surge 1.3s cubic-bezier(0.4, 0, 0.6, 1) 0.2s;
+	mix-blend-mode: screen;
+}
+
+.art[data-surge] .charge {
+	animation: charge 1.4s ease-out;
+}
+
+.art[data-surge] .veins {
+	animation: veins 2.2s ease-out 0.25s;
+}
+
+.art[data-surge] .thumb {
+	animation: snapThumb 0.4s ease-in-out;
+}
+
+.art[data-surge] .word {
+	animation: word 0.5s ease-out both;
+}
+
+.art[data-still][data-lit] .flare {
+	opacity: 0.7;
+}
+
+.art[data-still][data-lit] .veins {
+	opacity: 0.9;
+}
+
+.hammer {
+	transform-box: fill-box;
+	transform-origin: 50% 50%;
+	transform: translate(420px, -700px) rotate(-300deg);
+	opacity: 0;
+	transition:
+		transform 0.85s cubic-bezier(0.2, 0.9, 0.25, 1),
+		opacity 0.3s ease 0.5s;
+}
+
+.hammer[data-called] {
+	transform: none;
+	opacity: 1;
+	transition:
+		transform 0.85s cubic-bezier(0.2, 0.9, 0.25, 1),
+		opacity 0.15s ease;
+}
+
+.shadow {
+	transition: opacity 0.3s ease 0.6s;
+}
+
+.chip {
+	border: 1px solid rgb(255 255 255 / 0.16);
+	border-radius: 999px;
+	padding: 0.35rem 0.8rem;
+	font-family: var(--font-geist-mono), ui-monospace, monospace;
+	font-size: 11px;
+	letter-spacing: 0.06em;
+	color: rgb(228 228 231);
+	background: rgb(10 6 5 / 0.55);
+	transition:
+		border-color 0.2s,
+		color 0.2s;
+}
+
+.chip:hover,
+.chip:focus-visible {
+	border-color: #e8a23c;
+	outline: none;
+}
+
+.chip[aria-pressed='true'] {
+	border-color: #e8a23c;
+	color: #ffd39a;
+}
+
+@keyframes flare {
+	0% {
+		opacity: 0;
+	}
+	20% {
+		opacity: 0.95;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes surge {
+	0% {
+		opacity: 1;
+		transform: translateY(400px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(900px);
+	}
+}
+
+@keyframes veins {
+	0% {
+		opacity: 0;
+	}
+	25% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes snapThumb {
+	50% {
+		transform: rotate(10deg);
+	}
+}
+
+@keyframes word {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.group,
+	.hammer,
+	.hammer[data-called],
+	.shadow {
+		transition: none;
+	}
+}
+
+@keyframes charge {
+	0% {
+		opacity: 0;
+	}
+	18% {
+		opacity: 0.42;
+	}
+	100% {
+		opacity: 0;
+	}
+}

@@ -1,9 +1,10 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { profile, projects, type Project } from '../content';
+import { sceneAttr } from '../scenes';
+import Reveal from './ambient/Reveal';
 import { prefersReducedMotion } from './hooks';
 import { ArrowUpRight, GitHubIcon } from './icons';
 import SectionHeading from './SectionHeading';
@@ -214,40 +215,36 @@ export default function ProjectsSection() {
 	const { ref, edges, page } = useDragScroll();
 
 	return (
-		<section id="projects" aria-labelledby="projects-heading" className="scroll-mt-16 py-16 md:py-28">
-			<div className="mx-auto flex max-w-6xl items-end justify-between gap-6 px-5 sm:px-8">
-				<SectionHeading id="projects-heading" index="02" label="Projects">
-					Things I&rsquo;ve <em className="italic text-zinc-400">built</em>
-				</SectionHeading>
-				<div className="hidden gap-2 sm:flex">
-					<RailButton label="Previous project" disabled={edges.start} onClick={() => page(-1)} flip />
-					<RailButton label="Next project" disabled={edges.end} onClick={() => page(1)} />
+		<section id="projects" aria-labelledby="projects-heading" {...sceneAttr('projects')} className="scroll-mt-16 py-16 md:py-28">
+			<Reveal>
+				<div className="mx-auto flex max-w-6xl items-end justify-between gap-6 px-5 sm:px-8">
+					<SectionHeading id="projects-heading" index="02" label="Projects">
+						Things I&rsquo;ve <em className="italic text-zinc-400">built</em>
+					</SectionHeading>
+					<div className="hidden gap-2 sm:flex">
+						<RailButton label="Previous project" disabled={edges.start} onClick={() => page(-1)} flip />
+						<RailButton label="Next project" disabled={edges.end} onClick={() => page(1)} />
+					</div>
 				</div>
-			</div>
-			<div
-				ref={ref}
-				role="region"
-				aria-label="Projects, scroll horizontally"
-				tabIndex={0}
-				data-cursor="Drag"
-				data-rail
-				onDragStart={(e) => e.preventDefault()}
-				className="rail mt-14 overflow-x-auto overscroll-x-contain [@media(pointer:coarse)]:snap-x [@media(pointer:coarse)]:snap-mandatory md:mt-20"
-				style={{ paddingInline: RAIL_INSET, scrollPaddingInline: RAIL_INSET }}
-			>
-				<motion.ul
-					initial={{ opacity: 0, x: 60 }}
-					whileInView={{ opacity: 1, x: 0 }}
-					viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-					transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-					className="flex w-max gap-5 pb-6 pt-2"
+				<div
+					ref={ref}
+					role="region"
+					aria-label="Projects, scroll horizontally"
+					tabIndex={0}
+					data-cursor="Drag"
+					data-rail
+					onDragStart={(e) => e.preventDefault()}
+					className="rail mt-14 overflow-x-auto overscroll-x-contain [@media(pointer:coarse)]:snap-x [@media(pointer:coarse)]:snap-mandatory md:mt-20"
+					style={{ paddingInline: RAIL_INSET, scrollPaddingInline: RAIL_INSET }}
 				>
-					{projects.map((project) => (
-						<ProjectCard key={project.url} project={project} />
-					))}
-					<MoreCard />
-				</motion.ul>
-			</div>
+					<ul className="flex w-max gap-5 pb-6 pt-2">
+						{projects.map((project) => (
+							<ProjectCard key={project.url} project={project} />
+						))}
+						<MoreCard />
+					</ul>
+				</div>
+			</Reveal>
 		</section>
 	);
 }
