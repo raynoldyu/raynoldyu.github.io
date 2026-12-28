@@ -1,12 +1,13 @@
-import { experienceId, experiences, formatRange, profile, projects, sections } from '../../content';
+import { experienceId, experiences, formatRange, hobbies, profile, projects, sections, type HobbyId } from '../../content';
 
 export type Action =
 	| { kind: 'scroll'; target: string }
+	| { kind: 'hobby'; id: HobbyId }
 	| { kind: 'open'; href: string }
 	| { kind: 'copy'; text: string; toast: string }
 	| { kind: 'terminal' };
 
-export const groups = ['Sections', 'Experience', 'Projects', 'Actions'] as const;
+export const groups = ['Sections', 'Experience', 'Projects', 'Off the clock', 'Actions'] as const;
 
 export type Command = {
 	id: string;
@@ -43,6 +44,9 @@ export const commands: readonly Command[] = [
 			keywords: `${p.description} ${p.tech.join(' ')}`,
 			action: { kind: 'open', href: p.url },
 		}),
+	),
+	...hobbies.map(
+		(h): Command => ({ id: `hobby-${h.id}`, group: 'Off the clock', label: h.kicker, detail: h.title, keywords: `${h.id} hobby ${h.line}`, action: { kind: 'hobby', id: h.id } }),
 	),
 	{ id: 'copy-email', group: 'Actions', label: 'Copy email', detail: profile.email, keywords: 'contact mail reach hire', action: copyEmail },
 	{ id: 'github', group: 'Actions', label: 'Open GitHub', detail: profile.links.github.replace('https://', ''), keywords: 'code repos', action: { kind: 'open', href: profile.links.github } },

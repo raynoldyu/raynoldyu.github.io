@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { goToHobby } from '../hobbies/pan';
 import { prefersReducedMotion } from '../hooks';
 import { copyEmail, search, type Action, type Command } from './commands';
 import Terminal from './Terminal';
@@ -184,6 +185,9 @@ export default function CommandLayer({ children }: { children: ReactNode }) {
 				case 'copy':
 					copy(action);
 					return close();
+				case 'hobby':
+					close();
+					return goToHobby(action.id, prefersReducedMotion() ? 'auto' : 'smooth');
 				case 'scroll': {
 					close();
 					const el = document.getElementById(action.target);
