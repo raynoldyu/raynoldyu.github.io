@@ -16,9 +16,10 @@
 	opacity: 1;
 }
 
+/* Pivot at the thumb root in SVG units, so the thumb and its Time Stone (two groups) snap together. */
 .thumb {
-	transform-box: fill-box;
-	transform-origin: 100% 100%;
+	transform-box: view-box;
+	transform-origin: 58px 398px;
 }
 
 /* The surge: stones flare, a white-gold band runs up the arm, veins burn, the caption plays out word by word. */

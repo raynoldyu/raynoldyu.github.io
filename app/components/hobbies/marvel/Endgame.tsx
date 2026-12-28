@@ -22,7 +22,7 @@ const FINGERS: readonly { cx: number; w: number; top: number; angle: number; sto
 	{ cx: 238, w: 44, top: 122, angle: 10, stone: 'soul' },
 ];
 
-function NanoFinger({ cx, w, top, base, segments, stone }: { cx: number; w: number; top: number; base: number; segments: 2 | 3; stone: StoneName }) {
+function NanoFinger({ cx, w, top, base, segments, stone }: { cx: number; w: number; top: number; base: number; segments: 2 | 3; stone?: StoneName }) {
 	const length = base - top;
 	const joints = (segments === 3 ? [0.4, 0.69] : [0.54]).map((f) => base - length * f);
 	const bounds = [top, ...[...joints].reverse(), base];
@@ -47,10 +47,13 @@ function NanoFinger({ cx, w, top, base, segments, stone }: { cx: number; w: numb
 				);
 			})}
 			<path d={`M ${cx - w * 0.22} ${top + w * 0.45} L ${cx - w * 0.22} ${base - 14}`} stroke="#fff" strokeOpacity="0.4" strokeWidth="2.6" strokeLinecap="round" />
-			<Stone cx={cx} cy={(proximal.y0 + proximal.y1) / 2 + 4} rx={w * 0.22} ry={w * 0.2} name={stone} prefix="eg" setting="url(#eg-steel)" flareClass={styles.flare} />
+			{stone && <Stone cx={cx} cy={(proximal.y0 + proximal.y1) / 2 + 4} rx={w * 0.22} ry={w * 0.2} name={stone} prefix="eg" setting="url(#eg-steel)" flareClass={styles.flare} />}
 		</g>
 	);
 }
+
+// The thenar plate covers the thumb's base, so the Time Stone is painted after it in the thumb's rotated frame.
+const THUMB = 'rotate(-38 58 398)';
 
 const PLATE = 'M 48 236 Q 160 220 272 236 C 278 306, 266 390, 240 438 L 84 438 C 54 386, 42 300, 48 236 Z';
 const ARM = 'M 84 446 L 240 446 C 248 510, 254 570, 258 646 L 66 646 C 70 570, 76 510, 84 446 Z';
@@ -82,12 +85,17 @@ function NanoGauntlet() {
 			<rect x="74" y="438" width="176" height="4" fill={TRIM} />
 
 			<g className={styles.thumb}>
-				<g transform="rotate(-38 58 398)">
-					<NanoFinger cx={58} w={56} top={238} base={398} segments={2} stone="time" />
+				<g transform={THUMB}>
+					<NanoFinger cx={58} w={56} top={238} base={398} segments={2} />
 				</g>
 			</g>
 			<path d="M 70 292 C 36 300, 18 338, 22 374 C 26 404, 44 426, 72 436 Z" fill="url(#eg-red-plate)" stroke={RED.edge} strokeWidth="1.2" />
 			<path d="M 52 320 C 34 336, 32 372, 48 402" stroke={TRIM} strokeWidth="2.4" fill="none" />
+			<g className={styles.thumb}>
+				<g transform={THUMB}>
+					<Stone cx={58} cy={330} rx={12.5} ry={11.5} name="time" prefix="eg" setting="url(#eg-steel)" flareClass={styles.flare} />
+				</g>
+			</g>
 
 			<path d={PLATE} fill="url(#eg-red-plate)" stroke={RED.edge} strokeWidth="1.4" />
 			<path d={PLATE} fill="url(#eg-hex)" opacity="0.5" />
