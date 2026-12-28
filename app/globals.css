@@ -47,12 +47,45 @@ body {
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.hero-fallback {
+@property --amb-base {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: #09090b;
+}
+
+@property --amb-hi {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: transparent;
+}
+
+@property --amb-mid {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: transparent;
+}
+
+@property --amb-low {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: transparent;
+}
+
+.ambient-fallback {
 	background:
-		radial-gradient(55% 60% at 78% 18%, rgb(var(--accent) / 0.26), transparent 70%),
-		radial-gradient(40% 45% at 30% 8%, rgb(var(--accent) / 0.12), transparent 70%),
-		radial-gradient(70% 50% at 60% 55%, rgb(var(--accent) / 0.05), transparent 75%),
-		theme('colors.ink');
+		radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.35)),
+		radial-gradient(55vmax 37.5vmax at 78% 18%, var(--amb-hi), transparent 70%),
+		radial-gradient(40vmax 28vmax at 30% 8%, var(--amb-mid), transparent 70%),
+		radial-gradient(70vmax 31vmax at 60% 55%, var(--amb-low), transparent 75%),
+		var(--amb-base);
+}
+
+.ambient-fallback[data-fade] {
+	transition:
+		--amb-base 0.8s var(--ease-out),
+		--amb-hi 0.8s var(--ease-out),
+		--amb-mid 0.8s var(--ease-out),
+		--amb-low 0.8s var(--ease-out);
 }
 
 @keyframes scroll-cue {
@@ -196,6 +229,9 @@ html[data-intro='play'] .intro-mark {
 
 	html {
 		scroll-behavior: auto;
+	}
+	.ambient-fallback[data-fade] {
+		transition: none;
 	}
 	.scroll-cue::after,
 	.pulse-ring {

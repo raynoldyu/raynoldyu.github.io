@@ -20,6 +20,8 @@ export function useMediaQuery(query: string, serverValue = false): boolean {
 
 export const FINE_POINTER = '(pointer: fine)';
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+export const MOTION_OK = '(prefers-reduced-motion: no-preference)';
+export const DEPTH_MOTION = '(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
 export function prefersReducedMotion(): boolean {
 	return window.matchMedia(REDUCED_MOTION).matches;

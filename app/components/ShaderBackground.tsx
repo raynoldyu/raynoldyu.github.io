@@ -1,7 +1,3 @@
-'use client';
-
-import { useEffect, useRef, useState, type RefObject } from 'react';
-
 const VERTEX = `
 attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
@@ -12,7 +8,12 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uMouse;
+uniform float uScroll;
+uniform vec3 uBase;
 uniform vec3 uAccent;
+uniform vec3 uGlow;
+uniform float uBlend;
+uniform float uIntensity;
 uniform vec3 uRipples[6];
 
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -79,7 +80,7 @@ void main() {
   }
   p += warp;
 
-  vec2 drift = p * vec2(0.55, 0.8) + m * 0.05;
+  vec2 drift = p * vec2(0.55, 0.8) + m * 0.05 - vec2(0.0, uScroll * 0.2);
   vec2 q = vec2(fbm(drift + vec2(0.0, t)), fbm(drift + vec2(5.2, -t * 0.8)));
   vec2 r = vec2(
     fbm(drift + 1.1 * q + vec2(1.7, 9.2) + t * 1.3),
@@ -88,20 +89,23 @@ void main() {
   float f = fbm(drift * 0.9 + 1.3 * r) * 0.5 + 0.5;
   float rays = 0.8 + 0.2 * snoise(vec2(p.x * 5.0 + r.x * 3.0, t * 2.0));
 
-  float curtain = smoothstep(-0.2, 0.55, p.y + 0.22 * r.x);
+  float hero = smoothstep(0.8, 1.0, uIntensity);
+  float edge = p.y + 0.22 * r.x;
+  float curtain = mix(0.5 + 0.5 * smoothstep(-0.7, 0.4, edge), smoothstep(-0.2, 0.55, edge), hero);
   vec2 anchor = vec2(0.35 * aspect, 0.42);
   float pool = exp(-1.6 * length((p - anchor) * vec2(0.7, 1.0)));
   float field = smoothstep(0.42, 1.0, f) * curtain * (0.25 + 0.75 * pool) * rays;
   float glow = exp(-3.2 * length(p - m)) * 0.1;
-  float intensity = field * (0.9 + ring * 1.2) + glow + ring * 0.16;
+  float intensity = (field * (0.9 + ring * 1.2) + ring * 0.16) * uIntensity + glow;
 
-  vec3 ink = vec3(0.035, 0.035, 0.043);
+  vec3 ink = uBase;
+  vec3 tone = mix(uAccent, uGlow, uBlend * smoothstep(-0.35, 0.55, r.y));
   vec3 col = ink;
-  col += uAccent * 0.35 * smoothstep(0.0, 0.55, intensity) * 0.55;
-  col += uAccent * pow(intensity, 1.5) * 0.42;
-  col += vec3(1.0, 0.88, 0.78) * pow(intensity, 3.5) * 0.18;
+  col += tone * 0.35 * smoothstep(0.0, 0.55, intensity) * 0.55;
+  col += tone * pow(intensity, 1.5) * 0.42;
+  col += uGlow * pow(intensity, 3.5) * 0.18;
 
-  col = mix(ink, col, smoothstep(0.0, 0.55, uv.y));
+  col = mix(ink, col, mix(smoothstep(-0.5, 0.5, uv.y), smoothstep(0.0, 0.55, uv.y), hero));
   float vig = smoothstep(1.35, 0.25, length(p * vec2(0.75, 1.0)));
   col = mix(ink, col, vig);
   col += (uAccent * 0.5 + vec3(0.1)) * line * 0.5;
@@ -112,16 +116,20 @@ void main() {
 }
 `;
 
-const RENDER_SCALE = 0.5;
-export const MAX_RIPPLES = 6;
+export const PALETTE_SIZE = 11;
 
-export type Ripple = { u: number; v: number; at: number };
+export type ShaderFrame = {
+	time: number;
+	mouse: { readonly x: number; readonly y: number };
+	scroll: number;
+	palette: Float32Array;
+	ripples: Float32Array;
+};
 
-function readAccent(): [number, number, number] {
-	const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().split(/\s+/).map(Number);
-	const [r = 255, g = 128, b = 74] = raw.length === 3 && raw.every(Number.isFinite) ? raw : [];
-	return [r / 255, g / 255, b / 255];
-}
+export type Shader = {
+	resize(width: number, height: number): void;
+	render(frame: ShaderFrame): void;
+};
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
 	const shader = gl.createShader(type);
@@ -145,115 +153,50 @@ function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
 	return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
-export default function ShaderBackground({ className, ripples }: { className?: string; ripples: RefObject<Ripple[]> }) {
-	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const [running, setRunning] = useState(false);
+export function createShader(canvas: HTMLCanvasElement): Shader | null {
+	const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+	const program = gl && createProgram(gl);
+	if (!gl || !program) return null;
 
-	useEffect(() => {
-		const canvas = canvasRef.current;
-		if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+	gl.useProgram(program);
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+	const aPos = gl.getAttribLocation(program, 'aPos');
+	gl.enableVertexAttribArray(aPos);
+	gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-		const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
-		const program = gl && createProgram(gl);
-		if (!gl || !program) return;
+	const u = (name: string) => gl.getUniformLocation(program, name);
+	const [uRes, uTime, uMouse, uScroll, uBase, uAccent, uGlow, uBlend, uIntensity, uRipples] = [
+		'uRes',
+		'uTime',
+		'uMouse',
+		'uScroll',
+		'uBase',
+		'uAccent',
+		'uGlow',
+		'uBlend',
+		'uIntensity',
+		'uRipples',
+	].map(u);
 
-		gl.useProgram(program);
-		const buffer = gl.createBuffer();
-		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-		const aPos = gl.getAttribLocation(program, 'aPos');
-		gl.enableVertexAttribArray(aPos);
-		gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-		const uRes = gl.getUniformLocation(program, 'uRes');
-		const uTime = gl.getUniformLocation(program, 'uTime');
-		const uMouse = gl.getUniformLocation(program, 'uMouse');
-		const uRipples = gl.getUniformLocation(program, 'uRipples');
-		const rippleData = new Float32Array(MAX_RIPPLES * 3);
-		gl.uniform3fv(gl.getUniformLocation(program, 'uAccent'), readAccent());
-
-		const resize = () => {
-			const scale = Math.min(window.devicePixelRatio, 2) * RENDER_SCALE;
-			canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
-			canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
+	return {
+		resize(width, height) {
+			canvas.width = Math.max(1, Math.round(width));
+			canvas.height = Math.max(1, Math.round(height));
 			gl.viewport(0, 0, canvas.width, canvas.height);
 			gl.uniform2f(uRes, canvas.width, canvas.height);
-		};
-		resize();
-		const resizeObserver = new ResizeObserver(resize);
-		resizeObserver.observe(canvas);
-
-		const mouse = { x: 0.72, y: 0.7, tx: 0.72, ty: 0.7 };
-		const onPointerMove = (e: PointerEvent) => {
-			const rect = canvas.getBoundingClientRect();
-			mouse.tx = (e.clientX - rect.left) / rect.width;
-			mouse.ty = 1 - (e.clientY - rect.top) / rect.height;
-		};
-		window.addEventListener('pointermove', onPointerMove, { passive: true });
-
-		let visible = true;
-		let lost = false;
-		let frame = 0;
-		const wake = () => {
-			if (!frame && !lost && visible && !document.hidden) frame = requestAnimationFrame(draw);
-		};
-		const intersection = new IntersectionObserver(([entry]) => {
-			visible = entry.isIntersecting;
-			wake();
-		});
-		intersection.observe(canvas);
-		document.addEventListener('visibilitychange', wake);
-
-		const start = performance.now() - 40_000;
-		let shown = false;
-		const draw = (now: number) => {
-			frame = 0;
-			if (!visible || document.hidden) return;
-			frame = requestAnimationFrame(draw);
-			mouse.x += (mouse.tx - mouse.x) * 0.035;
-			mouse.y += (mouse.ty - mouse.y) * 0.035;
-			gl.uniform1f(uTime, (now - start) / 1000);
+		},
+		render({ time, mouse, scroll, palette, ripples }) {
+			gl.uniform1f(uTime, time);
 			gl.uniform2f(uMouse, mouse.x, mouse.y);
-			const list = ripples.current ?? [];
-			for (let i = 0; i < MAX_RIPPLES; i++) {
-				const ripple = list[list.length - 1 - i];
-				rippleData[i * 3] = ripple?.u ?? 0;
-				rippleData[i * 3 + 1] = ripple ? 1 - ripple.v : 0;
-				rippleData[i * 3 + 2] = ripple ? (ripple.at - start) / 1000 : -100;
-			}
-			gl.uniform3fv(uRipples, rippleData);
+			gl.uniform1f(uScroll, scroll);
+			gl.uniform3fv(uBase, palette.subarray(0, 3));
+			gl.uniform3fv(uAccent, palette.subarray(3, 6));
+			gl.uniform3fv(uGlow, palette.subarray(6, 9));
+			gl.uniform1f(uBlend, palette[9]);
+			gl.uniform1f(uIntensity, palette[10]);
+			gl.uniform3fv(uRipples, ripples);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
-			if (!shown) {
-				shown = true;
-				setRunning(true);
-			}
-		};
-		wake();
-
-		const onLost = (e: Event) => {
-			e.preventDefault();
-			lost = true;
-			cancelAnimationFrame(frame);
-			setRunning(false);
-		};
-		canvas.addEventListener('webglcontextlost', onLost);
-
-		return () => {
-			cancelAnimationFrame(frame);
-			resizeObserver.disconnect();
-			intersection.disconnect();
-			document.removeEventListener('visibilitychange', wake);
-			window.removeEventListener('pointermove', onPointerMove);
-			canvas.removeEventListener('webglcontextlost', onLost);
-		};
-	}, [ripples]);
-
-	return (
-		<canvas
-			ref={canvasRef}
-			aria-hidden
-			data-shader={running ? 'running' : 'fallback'}
-			className={`${className ?? ''} h-full w-full transition-opacity duration-[1600ms] ease-out ${running ? 'opacity-100' : 'opacity-0'}`}
-		/>
-	);
+		},
+	};
 }
